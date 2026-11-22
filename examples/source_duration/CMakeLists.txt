@@ -1,0 +1,4 @@
+add_library(cyvideolab_source_duration MODULE source_duration.cpp)
+target_compile_features(cyvideolab_source_duration PRIVATE cxx_std_20)
+target_include_directories(cyvideolab_source_duration PRIVATE "${PROJECT_SOURCE_DIR}/include")
+set_target_properties(cyvideolab_source_duration PROPERTIES CXX_EXTENSIONS OFF PREFIX "")

@@ -1,0 +1,376 @@
+{
+  "detectors": [
+    {
+      "audio_stream": null,
+      "detail": "The input did not provide enough usable evidence for this detector.",
+      "limitations": [
+        "Frame-level manipulation score; threshold needs validation for each domain.",
+        "Faces below the size or tracking threshold are outside coverage."
+      ],
+      "method": "clip_face_manipulation",
+      "method_version": "1",
+      "models": [
+        {
+          "id": "opencv-yunet",
+          "license": "MIT",
+          "license_url": "https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE",
+          "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "source": "https://github.com/opencv/opencv_zoo/tree/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet",
+          "version": "2023mar"
+        },
+        {
+          "id": "clip-face",
+          "license": "MIT",
+          "license_url": "https://huggingface.co/yermandy/deepfake-detection/blob/9a6857ec642deb57373c5437be803a199468b8c6/README.md",
+          "sha256": "55c54d3f4d301ce07f0d08126fc4202572d20ea6952b039bc7a949a43714157d",
+          "source": "https://github.com/yermandy/deepfake-detection",
+          "version": "2024"
+        }
+      ],
+      "observations": [],
+      "settings": [
+        {
+          "name": "analysis_dimension",
+          "unit": "px",
+          "value": 640.0
+        },
+        {
+          "name": "face_detection_threshold",
+          "unit": "score",
+          "value": 0.8999999761581421
+        },
+        {
+          "name": "minimum_track_iou",
+          "unit": "ratio",
+          "value": 0.30000001192092896
+        },
+        {
+          "name": "maximum_missed_frames",
+          "unit": "frames",
+          "value": 5.0
+        },
+        {
+          "name": "sample_interval",
+          "unit": "s",
+          "value": 0.5
+        },
+        {
+          "name": "score_threshold",
+          "unit": "score",
+          "value": 0.5
+        },
+        {
+          "name": "minimum_face_pixels",
+          "unit": "px",
+          "value": 64.0
+        }
+      ],
+      "status": "insufficient_data",
+      "summary": [],
+      "tool": "face_swap",
+      "video_stream": 0
+    },
+    {
+      "audio_stream": null,
+      "detail": "The input did not provide enough usable evidence for this detector.",
+      "limitations": [
+        "Measures timing between mouth aperture and audio activity; phonetic agreement is outside scope.",
+        "Dubbing, multiple speakers and off-camera speech can affect the measurement."
+      ],
+      "method": "face_mesh_audio_envelope",
+      "method_version": "1",
+      "models": [
+        {
+          "id": "opencv-yunet",
+          "license": "MIT",
+          "license_url": "https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE",
+          "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "source": "https://github.com/opencv/opencv_zoo/tree/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet",
+          "version": "2023mar"
+        },
+        {
+          "id": "mediapipe-face-mesh",
+          "license": "Apache-2.0",
+          "license_url": "https://huggingface.co/naklitechie/face-landmarks-onnx/blob/575c33816c840c5b156398adb485e4f8d138adc2/LICENSE",
+          "sha256": "f38c3321ceffbc9e95103480ad38cc3f52e7e1bde2bcee7cd9355d0b9138ac0c",
+          "source": "https://github.com/google-ai-edge/mediapipe",
+          "version": "v2"
+        }
+      ],
+      "observations": [],
+      "settings": [
+        {
+          "name": "analysis_dimension",
+          "unit": "px",
+          "value": 640.0
+        },
+        {
+          "name": "face_detection_threshold",
+          "unit": "score",
+          "value": 0.8999999761581421
+        },
+        {
+          "name": "minimum_track_iou",
+          "unit": "ratio",
+          "value": 0.30000001192092896
+        },
+        {
+          "name": "maximum_missed_frames",
+          "unit": "frames",
+          "value": 5.0
+        },
+        {
+          "name": "window",
+          "unit": "s",
+          "value": 3.0
+        },
+        {
+          "name": "step",
+          "unit": "s",
+          "value": 1.5
+        },
+        {
+          "name": "maximum_lag",
+          "unit": "s",
+          "value": 0.5
+        },
+        {
+          "name": "minimum_correlation",
+          "unit": "ratio",
+          "value": 0.35
+        },
+        {
+          "name": "alarm_lag",
+          "unit": "s",
+          "value": 0.12
+        },
+        {
+          "name": "minimum_agreeing_windows",
+          "unit": "windows",
+          "value": 2.0
+        },
+        {
+          "name": "agreement_tolerance",
+          "unit": "s",
+          "value": 0.08
+        }
+      ],
+      "status": "insufficient_data",
+      "summary": [],
+      "tool": "lip_sync",
+      "video_stream": 0
+    },
+    {
+      "audio_stream": null,
+      "detail": "",
+      "limitations": [
+        "Detects a local disappearance after visible motion.",
+        "Occlusion and departures from the search region can resemble removal.",
+        "Continuous inpainting can leave no detectable transition."
+      ],
+      "method": "motion_patch_disappearance",
+      "method_version": "1",
+      "models": [],
+      "observations": [
+        {
+          "alert": true,
+          "end": {
+            "frame": 11,
+            "pts": {
+              "ticks": 440,
+              "time_base": {
+                "denominator": 1000,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.44
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.5180290297937357
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.5233216947054012
+            }
+          ],
+          "region": {
+            "frame": 9,
+            "height": 28.0,
+            "raster_height": 96,
+            "raster_width": 160,
+            "width": 22.0,
+            "x": 64.0,
+            "y": 32.0
+          },
+          "start": {
+            "frame": 10,
+            "pts": {
+              "ticks": 400,
+              "time_base": {
+                "denominator": 1000,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.4
+          },
+          "track_id": null
+        }
+      ],
+      "settings": [
+        {
+          "name": "analysis_dimension",
+          "unit": "px",
+          "value": 384.0
+        },
+        {
+          "name": "confirmation_frames",
+          "unit": "frames",
+          "value": 2.0
+        },
+        {
+          "name": "search_radius",
+          "unit": "px",
+          "value": 40.0
+        },
+        {
+          "name": "minimum_area_fraction",
+          "unit": "ratio",
+          "value": 0.002
+        },
+        {
+          "name": "maximum_area_fraction",
+          "unit": "ratio",
+          "value": 0.2
+        },
+        {
+          "name": "minimum_luma_change",
+          "unit": "ratio",
+          "value": 0.14
+        },
+        {
+          "name": "maximum_patch_distance",
+          "unit": "ratio",
+          "value": 0.18
+        },
+        {
+          "name": "maximum_scene_change",
+          "unit": "ratio",
+          "value": 0.27
+        },
+        {
+          "name": "maximum_frame_gap",
+          "unit": "s",
+          "value": 0.5
+        }
+      ],
+      "status": "completed",
+      "summary": [
+        {
+          "name": "decoded_frames",
+          "unit": "frames",
+          "value": 19.0
+        },
+        {
+          "name": "usable_pairs",
+          "unit": "pairs",
+          "value": 18.0
+        }
+      ],
+      "tool": "object_removal",
+      "video_stream": 0
+    },
+    {
+      "audio_stream": null,
+      "detail": "The selected video stream is outside the H.264 detector's scope.",
+      "limitations": [
+        "Targets a previous regular, displaced H.264 GOP.",
+        "Coded P-frame sizes are indirect evidence; periodic content can also produce peaks.",
+        "The false-alarm estimate is conditional on the statistical model."
+      ],
+      "method": "h264_coded_p_frame_size",
+      "method_version": "1",
+      "models": [],
+      "observations": [],
+      "settings": [
+        {
+          "name": "minimum_period",
+          "unit": "frames",
+          "value": 8.0
+        },
+        {
+          "name": "maximum_period",
+          "unit": "frames",
+          "value": 180.0
+        },
+        {
+          "name": "neighborhood",
+          "unit": "frames",
+          "value": 3.0
+        },
+        {
+          "name": "minimum_peaks",
+          "unit": "peaks",
+          "value": 5.0
+        },
+        {
+          "name": "minimum_peak_ratio",
+          "unit": "ratio",
+          "value": 1.1
+        },
+        {
+          "name": "maximum_expected_false_alarms",
+          "unit": "count",
+          "value": 0.05
+        }
+      ],
+      "status": "unavailable",
+      "summary": [
+        {
+          "name": "usable_p_frames",
+          "unit": "frames",
+          "value": 0.0
+        }
+      ],
+      "tool": "double_compression",
+      "video_stream": 0
+    }
+  ],
+  "library_version": "0.2.1",
+  "schema_version": 1,
+  "source": {
+    "byte_size": 13874,
+    "duration_seconds": 0.76,
+    "ffmpeg_version": "n8.1.3-39-g660b5aa7db-20261122",
+    "file_name": "objet-efface.mkv",
+    "format": "matroska,webm",
+    "sha256": "4ea8dca90e8e85cb86fa47c3cc927de66d4b9036e29b2416bdfd58bf787e1674",
+    "start_seconds": 0.0,
+    "streams": [
+      {
+        "attached_picture": false,
+        "average_frame_rate": {
+          "denominator": 1,
+          "numerator": 25
+        },
+        "channels": 0,
+        "codec": "ffv1",
+        "height": 96,
+        "index": 0,
+        "kind": "video",
+        "profile": null,
+        "sample_rate": 0,
+        "time_base": {
+          "denominator": 1000,
+          "numerator": 1
+        },
+        "width": 160
+      }
+    ]
+  }
+}

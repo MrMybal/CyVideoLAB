@@ -1,0 +1,6 @@
+set(astronaut_file "astronaut.png")
+set(astronaut_sha "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5")
+set(armstrong_file "armstrong.jpg")
+set(armstrong_sha "f15ab4118e96cebabdff6a0afe7679e5ba12a0813952b7f516f29e8f6bd243e5")
+set(speech_file "weekly-address.mp4")
+set(speech_sha "f09cca35930e8fc445093df483853de67e2b7e3c86b32496c6cb14493ebcf8a5")

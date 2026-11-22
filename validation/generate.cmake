@@ -1,0 +1,61 @@
+include("${CMAKE_CURRENT_LIST_DIR}/reference-hashes.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../tests/fixtures.cmake")
+file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/corpus.json" "${Output}/manifest.json" ONLY_IF_DIFFERENT)
+
+execute_process(COMMAND "${FFmpeg}" -hide_banner -encoders OUTPUT_VARIABLE encoders COMMAND_ERROR_IS_FATAL ANY)
+if(encoders MATCHES "[ \t]libx264[ \t]")
+    set(raw "${Output}/texture.gray")
+    execute_process(COMMAND "${Validator}" write-compression-source "${raw}" COMMAND_ERROR_IS_FATAL ANY)
+    set(input -f rawvideo -pixel_format gray -video_size 160x96 -r 25 -i "${raw}")
+    set(codec -c:v libx264 -pix_fmt yuv420p -sc_threshold 0 -bf 0 -preset fast)
+    ffmpeg(${input} ${codec} -g 17 -qp 35 "${Output}/h264-prior.mp4")
+    foreach(qp IN ITEMS 20 26)
+        ffmpeg(${input} ${codec} -g 91 -qp ${qp} "${Output}/h264-single-${qp}.mp4")
+        ffmpeg(-i "${Output}/h264-prior.mp4" ${codec} -g 91 -qp ${qp} "${Output}/h264-double-${qp}.mp4")
+    endforeach()
+    ffmpeg(-i "${Output}/h264-single-20.mp4" -map 0:v:0 -c copy "${Output}/h264-remux.mkv")
+    set(periodic "${Output}/texture-periodic.gray")
+    execute_process(COMMAND "${Validator}" write-compression-source "${periodic}" periodic-light COMMAND_ERROR_IS_FATAL ANY)
+    ffmpeg(-f rawvideo -pixel_format gray -video_size 160x96 -r 25 -i "${periodic}"
+        ${codec} -g 91 -qp 20 "${Output}/h264-periodic-light.mp4")
+else()
+    message(STATUS "H.264 fixtures require the optional libx264 encoder in the standalone FFmpeg tool")
+endif()
+
+ffmpeg(-f lavfi -i "${object_base}" -f lavfi -i "${object_pattern}"
+    -filter_complex "[0:v][1:v]overlay=x=20+5*(n-1):y=32,drawbox=x=62:y=24:w=70:h=48:t=fill:color=0x363c43"
+    -c:v ffv1 "${Output}/object-occlusion.mkv")
+
+function(check_reference name digest output)
+    set(path "${Reference}/${name}")
+    if(NOT EXISTS "${path}")
+        message(STATUS "Optional reference source is absent: ${name}")
+        set(${output} "" PARENT_SCOPE)
+        return()
+    endif()
+    file(SHA256 "${path}" current)
+    if(NOT current STREQUAL digest)
+        message(FATAL_ERROR "Reference media SHA-256 mismatch: ${name}")
+    endif()
+    set(${output} "${path}" PARENT_SCOPE)
+endfunction()
+
+check_reference("${astronaut_file}" "${astronaut_sha}" astronaut)
+check_reference("${armstrong_file}" "${armstrong_sha}" armstrong)
+check_reference("${speech_file}" "${speech_sha}" speech)
+if(astronaut)
+    ffmpeg(-loop 1 -framerate 5 -i "${astronaut}" -t 1 -c:v mpeg4 -pix_fmt yuv420p "${Output}/face-intact.mp4")
+    if(armstrong)
+        ffmpeg(-loop 1 -framerate 5 -i "${astronaut}" -i "${armstrong}"
+            -filter_complex "[1:v]crop=84:108:267:132,scale=92:112[patch]\;[0:v][patch]overlay=x=178:y=64"
+            -t 1 -c:v mpeg4 -pix_fmt yuv420p "${Output}/face-composite.mp4")
+    endif()
+endif()
+if(speech)
+    foreach(start IN ITEMS 12 23)
+        ffmpeg(-i "${speech}" -ss ${start} -t 10 -map 0:v:0 -map 0:a:0 -vf "fps=25,scale=640:-2"
+            -c:v mpeg4 -q:v 3 -c:a aac "${Output}/speech-${start}.mp4")
+        ffmpeg(-i "${Output}/speech-${start}.mp4" -t 10 -map 0:v:0 -map 0:a:0 -af "adelay=320:all=1"
+            -c:v copy -c:a aac "${Output}/speech-${start}-delay.mp4")
+    endforeach()
+endif()

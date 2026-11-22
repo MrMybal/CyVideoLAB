@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "name": "CyVideoLab",
+  "version": "0.2.1",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "aliases": {},
+  "pages": [
+    {
+      "id": "assistant",
+      "title": "AI chat and MCP",
+      "description": "AI chat and MCP · CyVideoLab",
+      "section": "Using CyVideoLab",
+      "order": 3,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"ollama\">Connect Ollama<a class=\"heading-anchor\" href=\"#/en/assistant/ollama\" aria-label=\"Link to Connect Ollama\">#</a></h2><p>Open <strong>AI chat</strong>, enter your Ollama address and select a model with tool calling. The default is <code>http://127.0.0.1:11434</code>. Install the Ollama application and its model separately.</p>\n<p>Use <strong>Analyze open video</strong> to run the native detectors and configured plugins. Use <strong>Explain report</strong> to ask about the report already shown in the player. Ask for the detector, the displayed start and end time, and a measurement with its unit. Check the answer against the report.</p>\n<p>The provider receives your conversation text and the report measurements requested by the model. The application processes the raw video and audio locally. Opening another video creates a new conversation for the connected model.</p>\n<h2 id=\"mcp\">Connect an MCP client<a class=\"heading-anchor\" href=\"#/en/assistant/mcp\" aria-label=\"Link to Connect an MCP client\">#</a></h2><p>Open <strong>MCP</strong>, choose a media folder and use <strong>Copy configuration</strong>. Paste the entry into your MCP client. The client starts the desktop executable using <code>--mcp-stdio</code>, with the selected media root, optional plugins and model cache. The server resolves video and report paths inside the configured root.</p>\n<table>\n<thead>\n<tr>\n<th>Tool</th>\n<th>Use</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>cyvideolab_list_detectors</code></td>\n<td>Discover built-in detectors and configured plugins.</td>\n</tr>\n<tr>\n<td><code>cyvideolab_inspect_video</code></td>\n<td>Read tracks, codec and duration for the given <code>video</code>.</td>\n</tr>\n<tr>\n<td><code>cyvideolab_analyze_video</code></td>\n<td>Analyze <code>video</code> using optional <code>detectors</code> and <code>plugins</code> lists.</td>\n</tr>\n<tr>\n<td><code>cyvideolab_read_report</code></td>\n<td>Load <code>report</code> and match it to <code>video</code> by SHA-256.</td>\n</tr>\n<tr>\n<td><code>ai_communication_status</code></td>\n<td>Read the loaded versions and tool catalogue with <code>includeOperations: true</code>.</td>\n</tr>\n</tbody></table>\n<p>Small reports arrive under <code>structuredContent.report</code>. For a larger report, read the URI in <code>structuredContent.resource.uri</code> using <code>resources/read</code>. Follow the manifest&#39;s <code>firstUri</code>, then each chunk&#39;s <code>_meta[&quot;com.cymcp/chunk&quot;].nextUri</code>. These resources are held in memory for five minutes.</p>\n",
+      "text": "Connect Ollama # Open AI chat , enter your Ollama address and select a model with tool calling. The default is http://127.0.0.1:11434 . Install the Ollama application and its model separately. Use Analyze open video to run the native detectors and configured plugins. Use Explain report to ask about the report already shown in the player. Ask for the detector, the displayed start and end time, and a measurement with its unit. Check the answer against the report. The provider receives your conversation text and the report measurements requested by the model. The application processes the raw video and audio locally. Opening another video creates a new conversation for the connected model. Connect an MCP client # Open MCP , choose a media folder and use Copy configuration . Paste the entry into your MCP client. The client starts the desktop executable using --mcp-stdio , with the selected media root, optional plugins and model cache. The server resolves video and report paths inside the configured root. Tool Use cyvideolab_list_detectors Discover built-in detectors and configured plugins. cyvideolab_inspect_video Read tracks, codec and duration for the given video . cyvideolab_analyze_video Analyze video using optional detectors and plugins lists. cyvideolab_read_report Load report and match it to video by SHA-256. ai_communication_status Read the loaded versions and tool catalogue with includeOperations: true . Small reports arrive under structuredContent.report . For a larger report, read the URI in structuredContent.resource.uri using resources/read . Follow the manifest's firstUri , then each chunk's _meta[\"com.cymcp/chunk\"].nextUri . These resources are held in memory for five minutes.",
+      "headings": [
+        {
+          "id": "ollama",
+          "text": "Connect Ollama",
+          "level": 2
+        },
+        {
+          "id": "mcp",
+          "text": "Connect an MCP client",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "build",
+      "title": "Build and install",
+      "description": "Build and install · CyVideoLab",
+      "section": "Developer reference",
+      "order": 4,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"dependencies\">Dependencies<a class=\"heading-anchor\" href=\"#/en/build/dependencies\" aria-label=\"Link to Dependencies\">#</a></h2><p>The library requires CMake 3.23+, a C++20 compiler and FFmpeg 7+ development libraries. OpenCV 4.8+ enables motion and face detection, and libcurl 7.85+ provides HTTPS. Enable <code>CYVIDEOLAB_FACE_SWAP</code> and install LibTorch 2.5+ for the local face-swap classifier.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">-S</span> <span class=\"token builtin class-name\">.</span> <span class=\"token parameter variable\">-B</span> build/release <span class=\"token parameter variable\">-DCMAKE_BUILD_TYPE</span><span class=\"token operator\">=</span>Release</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/release <span class=\"token parameter variable\">--config</span> Release</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">ctest --test-dir build/release <span class=\"token parameter variable\">-C</span> Release --output-on-failure</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">cmake <span class=\"token parameter variable\">--install</span> build/release <span class=\"token parameter variable\">--config</span> Release <span class=\"token parameter variable\">--prefix</span> build/install</span></code></pre></div><p>Set <code>FFmpeg_ROOT</code>, <code>OpenCV_DIR</code>, <code>CURL_ROOT</code> and <code>Torch_DIR</code> when CMake needs help locating the dependencies. Use an x64 Developer Terminal on Windows and make the dependency DLLs available to the app and test executables.</p>\n<h2 id=\"desktop\">Desktop package<a class=\"heading-anchor\" href=\"#/en/build/desktop\" aria-label=\"Link to Desktop package\">#</a></h2><p>Set <code>CYVIDEOLAB_DESKTOP=ON</code> and <code>CYVIDEOLAB_CYUI_SOURCE_DIR</code> to the CyUI checkout. Use SDL3 3.4+ or set <code>CYVIDEOLAB_SDL3_SOURCE_DIR</code> to build it. The chat and MCP builds use CMake 3.24+ and the native CyToolsCore 0.14.1 prefix built with the pinned CyMCPSDK 0.7.2. Supply the prefix in <code>CMAKE_PREFIX_PATH</code>. Set <code>CYVIDEOLAB_MCP=OFF</code> and <code>CYVIDEOLAB_CHAT=OFF</code> to build the desktop with neither feature.</p>\n<p>Install the <code>Desktop</code> component to get <code>bin/cyvideolab_desktop.exe</code> on Windows with its help files. For a portable installation, set <code>CYVIDEOLAB_WINDOWS_RUNTIME_DIRS</code> and <code>CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES</code> before building. The target system needs the matching Visual C++ runtime. See the repository README for the commands that build the CyToolsCore prefix.</p>\n<h2 id=\"corpus\">Run the validation corpus<a class=\"heading-anchor\" href=\"#/en/build/corpus\" aria-label=\"Link to Run the validation corpus\">#</a></h2><p>Build with <code>CYVIDEOLAB_VALIDATION=ON</code>. Use <code>cyvideolab_reference_media</code> to download the pinned media sources and <code>cyvideolab_corpus</code> to generate the controlled clips and manifest. H.264 cases require a command-line FFmpeg with libx264. Select it using <code>CYVIDEOLAB_CORPUS_FFMPEG_EXECUTABLE</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--build</span> build/release <span class=\"token parameter variable\">--target</span> cyvideolab_reference_media</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/release <span class=\"token parameter variable\">--target</span> cyvideolab_corpus</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">cyvideolab_validation fetch-models model-cache</span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\">cyvideolab_validation report video.mp4 report.json model-cache</span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">cyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache</span></code></pre></div><p>Run <code>cyvideolab_validation</code> from its build or installation directory, or put that directory on your PATH. Use the model-fetch command on a build with HTTPS support.</p>\n",
+      "text": "Dependencies # The library requires CMake 3.23+, a C++20 compiler and FFmpeg 7+ development libraries. OpenCV 4.8+ enables motion and face detection, and libcurl 7.85+ provides HTTPS. Enable CYVIDEOLAB_FACE_SWAP and install LibTorch 2.5+ for the local face-swap classifier. sh Copy cmake -S . -B build/release -DCMAKE_BUILD_TYPE = Release cmake --build build/release --config Release ctest --test-dir build/release -C Release --output-on-failure cmake --install build/release --config Release --prefix build/install Set FFmpeg_ROOT , OpenCV_DIR , CURL_ROOT and Torch_DIR when CMake needs help locating the dependencies. Use an x64 Developer Terminal on Windows and make the dependency DLLs available to the app and test executables. Desktop package # Set CYVIDEOLAB_DESKTOP=ON and CYVIDEOLAB_CYUI_SOURCE_DIR to the CyUI checkout. Use SDL3 3.4+ or set CYVIDEOLAB_SDL3_SOURCE_DIR to build it. The chat and MCP builds use CMake 3.24+ and the native CyToolsCore 0.14.1 prefix built with the pinned CyMCPSDK 0.7.2. Supply the prefix in CMAKE_PREFIX_PATH . Set CYVIDEOLAB_MCP=OFF and CYVIDEOLAB_CHAT=OFF to build the desktop with neither feature. Install the Desktop component to get bin/cyvideolab_desktop.exe on Windows with its help files. For a portable installation, set CYVIDEOLAB_WINDOWS_RUNTIME_DIRS and CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES before building. The target system needs the matching Visual C++ runtime. See the repository README for the commands that build the CyToolsCore prefix. Run the validation corpus # Build with CYVIDEOLAB_VALIDATION=ON . Use cyvideolab_reference_media to download the pinned media sources and cyvideolab_corpus to generate the controlled clips and manifest. H.264 cases require a command-line FFmpeg with libx264. Select it using CYVIDEOLAB_CORPUS_FFMPEG_EXECUTABLE . sh Copy cmake --build build/release --target cyvideolab_reference_media cmake --build build/release --target cyvideolab_corpus cyvideolab_validation fetch-models model-cache cyvideolab_validation report video.mp4 report.json model-cache cyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache Run cyvideolab_validation from its build or installation directory, or put that directory on your PATH. Use the model-fetch command on a build with HTTPS support. cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release cmake --build build/release --config Release ctest --test-dir build/release -C Release --output-on-failure cmake --install build/release --config Release --prefix build/install cmake --build build/release --target cyvideolab_reference_media cmake --build build/release --target cyvideolab_corpus cyvideolab_validation fetch-models model-cache cyvideolab_validation report video.mp4 report.json model-cache cyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache",
+      "headings": [
+        {
+          "id": "dependencies",
+          "text": "Dependencies",
+          "level": 2
+        },
+        {
+          "id": "desktop",
+          "text": "Desktop package",
+          "level": 2
+        },
+        {
+          "id": "corpus",
+          "text": "Run the validation corpus",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5"
+      ],
+      "languages": [
+        "bash"
+      ],
+      "code": "cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release\ncmake --build build/release --config Release\nctest --test-dir build/release -C Release --output-on-failure\ncmake --install build/release --config Release --prefix build/install\ncmake --build build/release --target cyvideolab_reference_media\ncmake --build build/release --target cyvideolab_corpus\ncyvideolab_validation fetch-models model-cache\ncyvideolab_validation report video.mp4 report.json model-cache\ncyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "detectors",
+      "title": "Detectors and models",
+      "description": "Detectors and models · CyVideoLab",
+      "section": "Using CyVideoLab",
+      "order": 2,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"signals\">Interpret the signals<a class=\"heading-anchor\" href=\"#/en/detectors/signals\" aria-label=\"Link to Interpret the signals\">#</a></h2><table>\n<thead>\n<tr>\n<th>Detector</th>\n<th>Signal</th>\n<th>What affects it</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Face-swap</td>\n<td>CLIP scores on sampled face crops</td>\n<td>The domain and threshold affect the result. Several kinds of face manipulation may raise the score.</td>\n</tr>\n<tr>\n<td>Lip-sync</td>\n<td>Offset between lip opening and audio activity</td>\n<td>A positive value means that audio follows the visible movement. Dubbing, voice-over and existing edits can explain it.</td>\n</tr>\n<tr>\n<td>Object removal</td>\n<td>A local moving object disappears and stays absent</td>\n<td>Occlusion, motion outside the search area and continuous inpainting can affect detection.</td>\n</tr>\n<tr>\n<td>Double compression</td>\n<td>An H.264 P-frame pattern consistent with a previous GOP</td>\n<td>Aligned GOPs, adaptive encoding and naturally periodic content affect sensitivity or specificity.</td>\n</tr>\n</tbody></table>\n<p>Read findings as evidence to review in context. A keyframe reflects an encoding decision. An encoder tag is declared metadata. Estimates from rPPG, audio activity and optical flow require domain-specific interpretation.</p>\n<h2 id=\"models\">Install detector weights<a class=\"heading-anchor\" href=\"#/en/detectors/models\" aria-label=\"Link to Install detector weights\">#</a></h2><p>Open <strong>Models</strong> and download the required weights. The app verifies the size and SHA-256 against the pinned manifest. YuNet is used for face tracking. Add Face Mesh for lip-sync and the CLIP weights for face-swap. Use a downloaded build with the matching detector enabled.</p>\n<p>For shared local use across the desktop and validation tool, point both to the same model cache. Use <code>--model-cache</code> to select it and <code>--ca-bundle</code> when the configured HTTPS transport needs an external PEM bundle. <a href=\"#/en/build/dependencies\">Build details</a></p>\n",
+      "text": "Interpret the signals # Detector Signal What affects it Face-swap CLIP scores on sampled face crops The domain and threshold affect the result. Several kinds of face manipulation may raise the score. Lip-sync Offset between lip opening and audio activity A positive value means that audio follows the visible movement. Dubbing, voice-over and existing edits can explain it. Object removal A local moving object disappears and stays absent Occlusion, motion outside the search area and continuous inpainting can affect detection. Double compression An H.264 P-frame pattern consistent with a previous GOP Aligned GOPs, adaptive encoding and naturally periodic content affect sensitivity or specificity. Read findings as evidence to review in context. A keyframe reflects an encoding decision. An encoder tag is declared metadata. Estimates from rPPG, audio activity and optical flow require domain-specific interpretation. Install detector weights # Open Models and download the required weights. The app verifies the size and SHA-256 against the pinned manifest. YuNet is used for face tracking. Add Face Mesh for lip-sync and the CLIP weights for face-swap. Use a downloaded build with the matching detector enabled. For shared local use across the desktop and validation tool, point both to the same model cache. Use --model-cache to select it and --ca-bundle when the configured HTTPS transport needs an external PEM bundle. Build details",
+      "headings": [
+        {
+          "id": "signals",
+          "text": "Interpret the signals",
+          "level": 2
+        },
+        {
+          "id": "models",
+          "text": "Install detector weights",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/build/dependencies"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "integration",
+      "title": "Library, UI and plugins",
+      "description": "Library, UI and plugins · CyVideoLab",
+      "section": "Developer reference",
+      "order": 5,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"library\">Link the C++ library<a class=\"heading-anchor\" href=\"#/en/integration/library\" aria-label=\"Link to Link the C++ library\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">find_package</span><span class=\"token punctuation\">(</span>CyVideoLab <span class=\"token number\">0.2</span> CONFIG REQUIRED<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>my_application <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">CyVideoLab::CyVideoLab</span><span class=\"token punctuation\">)</span></span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyvideolab/cyvideolab.hpp></span></span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token keyword\">const</span> cyvideolab<span class=\"token double-colon punctuation\">::</span>ModelCache <span class=\"token function\">cache</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"model-cache\"</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"><span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span> report <span class=\"token operator\">=</span> cyvideolab<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">build_forensic_report</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"video.mp4\"</span><span class=\"token punctuation\">,</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">,</span> <span class=\"token operator\">&amp;</span>cache<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\"><span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span> json <span class=\"token operator\">=</span> cyvideolab<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">forensic_report_json</span><span class=\"token punctuation\">(</span>report<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><table>\n<thead>\n<tr>\n<th>API</th>\n<th>Use</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>inspect_media</code>, <code>inspect_container</code>, <code>software_traces</code></td>\n<td>Tracks, codec/container metadata, and recognized encoder or XMP locations.</td>\n</tr>\n<tr>\n<td><code>visit_packets</code>, <code>visit_video_frames</code>, <code>visit_audio_frames</code></td>\n<td>Stream packets or decoded data with timestamps. The frame views are valid for the duration of the callback.</td>\n</tr>\n<tr>\n<td><code>visit_gops</code>, <code>analyze_timeline</code></td>\n<td>Keyframes, cuts, duplicates, freezes and presentation gaps.</td>\n</tr>\n<tr>\n<td><code>analyze_motion</code>, <code>visit_motion</code>, <code>measure_projective_consistency</code></td>\n<td>Optical flow, compensated differences and analyst-selected reflection or shadow correspondences.</td>\n</tr>\n<tr>\n<td><code>visit_faces</code>, <code>detect_blinks</code>, <code>estimate_pulse</code></td>\n<td>YuNet tracks, blink estimated from an opening curve, and an experimental skin-color pulse estimate.</td>\n</tr>\n<tr>\n<td><code>audio_rms</code>, <code>estimate_activity_offset</code></td>\n<td>Audio activity and correlation with a caller-provided mouth-activity signal.</td>\n</tr>\n<tr>\n<td><code>build_forensic_report</code>, <code>build_forensic_report_with_plugins</code></td>\n<td>Produce the versioned report. Use <code>ReportOptions::detectors</code> to select a subset.</td>\n</tr>\n<tr>\n<td><code>sha256_file</code>, <code>ModelCache</code>, <code>https_transport</code></td>\n<td>Verify files and explicitly download pinned weights.</td>\n</tr>\n</tbody></table>\n<h2 id=\"cyui\">Embed the CyUI view<a class=\"heading-anchor\" href=\"#/en/integration/cyui\" aria-label=\"Link to Embed the CyUI view\">#</a></h2><p>Build with <code>CYVIDEOLAB_CYUI=ON</code> and link <code>CyVideoLab::CyUI</code>. Supply a <code>PlaybackSource</code> and its active media state to <code>ForensicView</code>. Associate the report with <code>set_report</code> and draw the view in the host ImGui frame. Use <code>draw_player</code>, <code>draw_timeline</code> and <code>draw_observations</code> for a custom layout. Clear the report when switching media.</p>\n<h2 id=\"plugins\">Load an analysis plugin<a class=\"heading-anchor\" href=\"#/en/integration/plugins\" aria-label=\"Link to Load an analysis plugin\">#</a></h2><p><code>AnalysisPlugin::load</code> takes an explicit path to a DLL or POSIX shared module matching the host architecture. Plugins execute with the host process&#39;s rights. Use a trusted binary and load private DLL dependencies next to the plugin on Windows. The sample module in <code>examples/source_duration</code> reads the source duration.</p>\n<p>Include <code>cyvideolab/plugin_abi.h</code> and export <code>cyvideolab_plugin_v1</code> with C linkage. Use a unique dotted lowercase identifier. The manifest declares its name, version, SPDX license, source and optional model weights. For each weight, supply the ID, version, HTTPS download URL, SHA-256, byte size, license, license URL and source. The host provides verified model paths and a cooperative cancellation callback.</p>\n<p>Call <code>publish_result</code> once from the analysis thread with one UTF-8 JSON object containing <code>status</code>. Observations carry <code>kind</code>, <code>alert</code> and optional evidence. Measurements carry a name, unit and number or null. Manifest and result limits are 256 KiB and 16 MiB. In the desktop, pass the repeatable <code>--plugin</code> argument.</p>\n",
+      "text": "Link the C++ library # cmake Copy find_package ( CyVideoLab 0.2 CONFIG REQUIRED ) target_link_libraries ( my_application PRIVATE CyVideoLab::CyVideoLab ) cpp Copy # include <cyvideolab/cyvideolab.hpp> const cyvideolab :: ModelCache cache ( \"model-cache\" ) ; const auto report = cyvideolab :: build_forensic_report ( \"video.mp4\" , { } , & cache ) ; const auto json = cyvideolab :: forensic_report_json ( report ) ; API Use inspect_media , inspect_container , software_traces Tracks, codec/container metadata, and recognized encoder or XMP locations. visit_packets , visit_video_frames , visit_audio_frames Stream packets or decoded data with timestamps. The frame views are valid for the duration of the callback. visit_gops , analyze_timeline Keyframes, cuts, duplicates, freezes and presentation gaps. analyze_motion , visit_motion , measure_projective_consistency Optical flow, compensated differences and analyst-selected reflection or shadow correspondences. visit_faces , detect_blinks , estimate_pulse YuNet tracks, blink estimated from an opening curve, and an experimental skin-color pulse estimate. audio_rms , estimate_activity_offset Audio activity and correlation with a caller-provided mouth-activity signal. build_forensic_report , build_forensic_report_with_plugins Produce the versioned report. Use ReportOptions::detectors to select a subset. sha256_file , ModelCache , https_transport Verify files and explicitly download pinned weights. Embed the CyUI view # Build with CYVIDEOLAB_CYUI=ON and link CyVideoLab::CyUI . Supply a PlaybackSource and its active media state to ForensicView . Associate the report with set_report and draw the view in the host ImGui frame. Use draw_player , draw_timeline and draw_observations for a custom layout. Clear the report when switching media. Load an analysis plugin # AnalysisPlugin::load takes an explicit path to a DLL or POSIX shared module matching the host architecture. Plugins execute with the host process's rights. Use a trusted binary and load private DLL dependencies next to the plugin on Windows. The sample module in examples/source_duration reads the source duration. Include cyvideolab/plugin_abi.h and export cyvideolab_plugin_v1 with C linkage. Use a unique dotted lowercase identifier. The manifest declares its name, version, SPDX license, source and optional model weights. For each weight, supply the ID, version, HTTPS download URL, SHA-256, byte size, license, license URL and source. The host provides verified model paths and a cooperative cancellation callback. Call publish_result once from the analysis thread with one UTF-8 JSON object containing status . Observations carry kind , alert and optional evidence. Measurements carry a name, unit and number or null. Manifest and result limits are 256 KiB and 16 MiB. In the desktop, pass the repeatable --plugin argument. find_package(CyVideoLab 0.2 CONFIG REQUIRED) target_link_libraries(my_application PRIVATE CyVideoLab::CyVideoLab) #include <cyvideolab/cyvideolab.hpp> const cyvideolab::ModelCache cache(\"model-cache\"); const auto report = cyvideolab::build_forensic_report(\"video.mp4\", {}, &cache); const auto json = cyvideolab::forensic_report_json(report);",
+      "headings": [
+        {
+          "id": "library",
+          "text": "Link the C++ library",
+          "level": 2
+        },
+        {
+          "id": "cyui",
+          "text": "Embed the CyUI view",
+          "level": 2
+        },
+        {
+          "id": "plugins",
+          "text": "Load an analysis plugin",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5"
+      ],
+      "languages": [
+        "cmake",
+        "cpp"
+      ],
+      "code": "find_package(CyVideoLab 0.2 CONFIG REQUIRED)\ntarget_link_libraries(my_application PRIVATE CyVideoLab::CyVideoLab)\n#include <cyvideolab/cyvideolab.hpp>\n\nconst cyvideolab::ModelCache cache(\"model-cache\");\nconst auto report = cyvideolab::build_forensic_report(\"video.mp4\", {}, &cache);\nconst auto json = cyvideolab::forensic_report_json(report);",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "overview",
+      "title": "Overview",
+      "description": "Overview · CyVideoLab",
+      "section": "Using CyVideoLab",
+      "order": 0,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"getting-started\">Start an analysis<a class=\"heading-anchor\" href=\"#/en/overview/getting-started\" aria-label=\"Link to Start an analysis\">#</a></h2><p>CyVideoLab measures and locates signals in a video. The standalone application brings the player, timeline, observations and optional AI chat into one workspace.</p>\n<ol>\n<li>Choose <strong>Open video</strong> or drop an MP4, MOV or MKV file into the application.</li>\n<li>Choose <strong>Analyze</strong> to run the available detectors. Use <strong>Models</strong> to download the optional weights on demand.</li>\n<li>Click a marker in the timeline to seek to the associated observation. Double-check the selected evidence in the player.</li>\n<li>Use <strong>Save report</strong> to export the versioned JSON. To reopen it later, load the same video and choose <strong>Open report</strong>.</li>\n</ol>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"timeline\" data-config=\"{&quot;id&quot;:&quot;timeline&quot;,&quot;src&quot;:&quot;assets/timeline-en.png&quot;,&quot;alt&quot;:&quot;CyVideoLab showing the object removal alert at 00:00.400 in the timeline&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/timeline-en.png\" alt=\"CyVideoLab showing the object removal alert at 00:00.400 in the timeline\" loading=\"lazy\" decoding=\"async\"></figure><p>Try the supplied synthetic clip <code>videos-test/03-montages-et-controles/objet-efface.mkv</code>. Its moving square disappears at 00:00.400. Compare the result with <code>objet-present.mkv</code>, where the object remains visible.</p>\n<p>See <a href=\"#/en/reports/timeline\">playback and reports</a>, <a href=\"#/en/detectors/signals\">detector interpretation</a>, or <a href=\"#/en/assistant/ollama\">connect the AI chat</a>.</p>\n",
+      "text": "Start an analysis # CyVideoLab measures and locates signals in a video. The standalone application brings the player, timeline, observations and optional AI chat into one workspace. Choose Open video or drop an MP4, MOV or MKV file into the application. Choose Analyze to run the available detectors. Use Models to download the optional weights on demand. Click a marker in the timeline to seek to the associated observation. Double-check the selected evidence in the player. Use Save report to export the versioned JSON. To reopen it later, load the same video and choose Open report . Try the supplied synthetic clip videos-test/03-montages-et-controles/objet-efface.mkv . Its moving square disappears at 00:00.400. Compare the result with objet-present.mkv , where the object remains visible. See playback and reports , detector interpretation , or connect the AI chat .",
+      "headings": [
+        {
+          "id": "getting-started",
+          "text": "Start an analysis",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/timeline-en.png"
+      ],
+      "links": [
+        "#/en/reports/timeline",
+        "#/en/detectors/signals",
+        "#/en/assistant/ollama"
+      ],
+      "kind": "media"
+    },
+    {
+      "id": "reports",
+      "title": "Timeline and reports",
+      "description": "Timeline and reports · CyVideoLab",
+      "section": "Using CyVideoLab",
+      "order": 1,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"timeline\">Navigate evidence<a class=\"heading-anchor\" href=\"#/en/reports/timeline\" aria-label=\"Link to Navigate evidence\">#</a></h2><p>Click the ruler to seek, or click a marker to seek and open its measurements. Zoom with the mouse wheel and pan with the middle button. Disable <strong>Alerts only</strong> to see other observations. <strong>View previous frame</strong> is available for a disappearance with a recorded last visible region.</p>\n<p>Use Space to play or pause, Left and Right to step by a frame. Ctrl+O opens video, Ctrl+I imports a report and Ctrl+S exports a report. The application checks the media SHA-256 before associating an imported report.</p>\n<h2 id=\"json\">Interpret JSON<a class=\"heading-anchor\" href=\"#/en/reports/json\" aria-label=\"Link to Interpret JSON\">#</a></h2><p>Schema v1 identifies the source by file name, size and SHA-256. Each detector reports <code>completed</code>, <code>insufficient_data</code>, <code>unavailable</code> or <code>failed</code>. A completed detector may return zero alerts. A report can contain native plugin results alongside the four built-in detectors.</p>\n<p>Image numbers are zero-based. Numeric times use the source presentation clock. When present, <code>pts</code> includes the original ticks and time base. The player and the chat show time relative to the start of the video. Regions use the analysis raster and specify the affected frame. Measurements have a name and unit.</p>\n",
+      "text": "Navigate evidence # Click the ruler to seek, or click a marker to seek and open its measurements. Zoom with the mouse wheel and pan with the middle button. Disable Alerts only to see other observations. View previous frame is available for a disappearance with a recorded last visible region. Use Space to play or pause, Left and Right to step by a frame. Ctrl+O opens video, Ctrl+I imports a report and Ctrl+S exports a report. The application checks the media SHA-256 before associating an imported report. Interpret JSON # Schema v1 identifies the source by file name, size and SHA-256. Each detector reports completed , insufficient_data , unavailable or failed . A completed detector may return zero alerts. A report can contain native plugin results alongside the four built-in detectors. Image numbers are zero-based. Numeric times use the source presentation clock. When present, pts includes the original ticks and time base. The player and the chat show time relative to the start of the video. Regions use the analysis raster and specify the affected frame. Measurements have a name and unit.",
+      "headings": [
+        {
+          "id": "timeline",
+          "text": "Navigate evidence",
+          "level": 2
+        },
+        {
+          "id": "json",
+          "text": "Interpret JSON",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "assistant",
+      "title": "Chat IA et MCP",
+      "description": "Chat IA et MCP · CyVideoLab",
+      "section": "Utiliser CyVideoLab",
+      "order": 3,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"ollama\">Connecter Ollama<a class=\"heading-anchor\" href=\"#/fr/assistant/ollama\" aria-label=\"Lien vers Connecter Ollama\">#</a></h2><p>Ouvrez <strong>Chat IA</strong>, indiquez l’adresse d’Ollama et choisissez un modèle compatible avec les appels d’outils. L’adresse par défaut est <code>http://127.0.0.1:11434</code>. Installez séparément Ollama et son modèle de conversation.</p>\n<p>Choisissez <strong>Analyser la vidéo ouverte</strong> pour lancer les détecteurs natifs et les plugins configurés. Choisissez <strong>Expliquer le rapport</strong> pour interroger le rapport affiché. Demandez le détecteur, les horodatages de début et de fin et une mesure avec son unité. Comparez la réponse au rapport.</p>\n<p>Le fournisseur reçoit le texte de la conversation et les mesures du rapport demandées par le modèle. L’application traite la vidéo et l’audio bruts localement. L’ouverture d’une autre vidéo crée une nouvelle conversation pour le modèle connecté.</p>\n<h2 id=\"mcp\">Connecter un client MCP<a class=\"heading-anchor\" href=\"#/fr/assistant/mcp\" aria-label=\"Lien vers Connecter un client MCP\">#</a></h2><p>Ouvrez <strong>MCP</strong>, choisissez un dossier média puis sélectionnez <strong>Copier la configuration</strong>. Collez l’entrée dans votre client MCP. Le client lance l’exécutable en mode <code>--mcp-stdio</code> avec le dossier sélectionné, les plugins éventuels et le cache de modèles. Le serveur résout les chemins des vidéos et des rapports à l’intérieur du dossier configuré.</p>\n<table>\n<thead>\n<tr>\n<th>Outil</th>\n<th>Utilisation</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>cyvideolab_list_detectors</code></td>\n<td>Découvrir les détecteurs intégrés et les plugins configurés.</td>\n</tr>\n<tr>\n<td><code>cyvideolab_inspect_video</code></td>\n<td>Lire les pistes, codecs et durées du fichier <code>video</code>.</td>\n</tr>\n<tr>\n<td><code>cyvideolab_analyze_video</code></td>\n<td>Analyser <code>video</code> avec des listes <code>detectors</code> et <code>plugins</code> facultatives.</td>\n</tr>\n<tr>\n<td><code>cyvideolab_read_report</code></td>\n<td>Charger <code>report</code> et vérifier son association à <code>video</code> par SHA-256.</td>\n</tr>\n<tr>\n<td><code>ai_communication_status</code></td>\n<td>Lire les versions chargées et le catalogue avec <code>includeOperations: true</code>.</td>\n</tr>\n</tbody></table>\n<p>Les petits rapports arrivent sous <code>structuredContent.report</code>. Pour un rapport volumineux, lisez <code>structuredContent.resource.uri</code> avec <code>resources/read</code>. Suivez <code>firstUri</code> dans le manifeste, puis <code>_meta[&quot;com.cymcp/chunk&quot;].nextUri</code> dans chaque fragment. Ces ressources sont conservées cinq minutes en mémoire.</p>\n",
+      "text": "Connecter Ollama # Ouvrez Chat IA , indiquez l’adresse d’Ollama et choisissez un modèle compatible avec les appels d’outils. L’adresse par défaut est http://127.0.0.1:11434 . Installez séparément Ollama et son modèle de conversation. Choisissez Analyser la vidéo ouverte pour lancer les détecteurs natifs et les plugins configurés. Choisissez Expliquer le rapport pour interroger le rapport affiché. Demandez le détecteur, les horodatages de début et de fin et une mesure avec son unité. Comparez la réponse au rapport. Le fournisseur reçoit le texte de la conversation et les mesures du rapport demandées par le modèle. L’application traite la vidéo et l’audio bruts localement. L’ouverture d’une autre vidéo crée une nouvelle conversation pour le modèle connecté. Connecter un client MCP # Ouvrez MCP , choisissez un dossier média puis sélectionnez Copier la configuration . Collez l’entrée dans votre client MCP. Le client lance l’exécutable en mode --mcp-stdio avec le dossier sélectionné, les plugins éventuels et le cache de modèles. Le serveur résout les chemins des vidéos et des rapports à l’intérieur du dossier configuré. Outil Utilisation cyvideolab_list_detectors Découvrir les détecteurs intégrés et les plugins configurés. cyvideolab_inspect_video Lire les pistes, codecs et durées du fichier video . cyvideolab_analyze_video Analyser video avec des listes detectors et plugins facultatives. cyvideolab_read_report Charger report et vérifier son association à video par SHA-256. ai_communication_status Lire les versions chargées et le catalogue avec includeOperations: true . Les petits rapports arrivent sous structuredContent.report . Pour un rapport volumineux, lisez structuredContent.resource.uri avec resources/read . Suivez firstUri dans le manifeste, puis _meta[\"com.cymcp/chunk\"].nextUri dans chaque fragment. Ces ressources sont conservées cinq minutes en mémoire.",
+      "headings": [
+        {
+          "id": "ollama",
+          "text": "Connecter Ollama",
+          "level": 2
+        },
+        {
+          "id": "mcp",
+          "text": "Connecter un client MCP",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "b4ab45a7bd31"
+    },
+    {
+      "id": "build",
+      "title": "Compiler et installer",
+      "description": "Compiler et installer · CyVideoLab",
+      "section": "Référence développeur",
+      "order": 4,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"dependencies\">Dépendances<a class=\"heading-anchor\" href=\"#/fr/build/dependencies\" aria-label=\"Lien vers Dépendances\">#</a></h2><p>La bibliothèque exige CMake 3.23 ou ultérieur, un compilateur C++20 et les bibliothèques de développement FFmpeg 7 ou ultérieur. OpenCV 4.8 ou ultérieur active le mouvement et la détection de visages. libcurl 7.85 ou ultérieur fournit HTTPS. Activez <code>CYVIDEOLAB_FACE_SWAP</code> et installez LibTorch 2.5 ou ultérieur pour le classifieur local de face-swap.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">-S</span> <span class=\"token builtin class-name\">.</span> <span class=\"token parameter variable\">-B</span> build/release <span class=\"token parameter variable\">-DCMAKE_BUILD_TYPE</span><span class=\"token operator\">=</span>Release</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/release <span class=\"token parameter variable\">--config</span> Release</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">ctest --test-dir build/release <span class=\"token parameter variable\">-C</span> Release --output-on-failure</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">cmake <span class=\"token parameter variable\">--install</span> build/release <span class=\"token parameter variable\">--config</span> Release <span class=\"token parameter variable\">--prefix</span> build/install</span></code></pre></div><p>Renseignez <code>FFmpeg_ROOT</code>, <code>OpenCV_DIR</code>, <code>CURL_ROOT</code> et <code>Torch_DIR</code> lorsque CMake ne trouve pas ces dépendances. Sous Windows, utilisez un terminal développeur x64 et rendez les DLL accessibles à l’application et aux exécutables de test.</p>\n<h2 id=\"desktop\">Paquet autonome<a class=\"heading-anchor\" href=\"#/fr/build/desktop\" aria-label=\"Lien vers Paquet autonome\">#</a></h2><p>Activez <code>CYVIDEOLAB_DESKTOP=ON</code> et pointez <code>CYVIDEOLAB_CYUI_SOURCE_DIR</code> vers la copie de CyUI. Utilisez SDL3 3.4 ou ultérieur, ou indiquez ses sources avec <code>CYVIDEOLAB_SDL3_SOURCE_DIR</code>. Le chat et MCP utilisent CMake 3.24 ou ultérieur et le préfixe natif CyToolsCore 0.14.1 compilé avec la révision épinglée de CyMCPSDK 0.7.2. Fournissez ce préfixe dans <code>CMAKE_PREFIX_PATH</code>. Désactivez <code>CYVIDEOLAB_MCP</code> et <code>CYVIDEOLAB_CHAT</code> pour compiler le lecteur seul.</p>\n<p>Installez le composant <code>Desktop</code> pour obtenir <code>bin/cyvideolab_desktop.exe</code> sous Windows avec ses fichiers d’aide. Pour une installation portable, indiquez <code>CYVIDEOLAB_WINDOWS_RUNTIME_DIRS</code> et <code>CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES</code> avant la compilation. Le système cible utilise le runtime Visual C++ correspondant. Le README du dépôt détaille les commandes qui construisent le préfixe CyToolsCore.</p>\n<h2 id=\"corpus\">Exécuter le corpus de validation<a class=\"heading-anchor\" href=\"#/fr/build/corpus\" aria-label=\"Lien vers Exécuter le corpus de validation\">#</a></h2><p>Compilez avec <code>CYVIDEOLAB_VALIDATION=ON</code>. Utilisez <code>cyvideolab_reference_media</code> pour télécharger les médias sources épinglés et <code>cyvideolab_corpus</code> pour générer les clips de contrôle et le manifeste. Les cas H.264 nécessitent un exécutable FFmpeg avec libx264. Sélectionnez-le avec <code>CYVIDEOLAB_CORPUS_FFMPEG_EXECUTABLE</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--build</span> build/release <span class=\"token parameter variable\">--target</span> cyvideolab_reference_media</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> build/release <span class=\"token parameter variable\">--target</span> cyvideolab_corpus</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">cyvideolab_validation fetch-models model-cache</span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\">cyvideolab_validation report video.mp4 report.json model-cache</span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">cyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache</span></code></pre></div><p>Lancez <code>cyvideolab_validation</code> depuis son dossier de compilation ou d’installation, ou ajoutez ce dossier au PATH. La commande de téléchargement des poids utilise une compilation avec HTTPS.</p>\n",
+      "text": "Dépendances # La bibliothèque exige CMake 3.23 ou ultérieur, un compilateur C++20 et les bibliothèques de développement FFmpeg 7 ou ultérieur. OpenCV 4.8 ou ultérieur active le mouvement et la détection de visages. libcurl 7.85 ou ultérieur fournit HTTPS. Activez CYVIDEOLAB_FACE_SWAP et installez LibTorch 2.5 ou ultérieur pour le classifieur local de face-swap. sh Copier cmake -S . -B build/release -DCMAKE_BUILD_TYPE = Release cmake --build build/release --config Release ctest --test-dir build/release -C Release --output-on-failure cmake --install build/release --config Release --prefix build/install Renseignez FFmpeg_ROOT , OpenCV_DIR , CURL_ROOT et Torch_DIR lorsque CMake ne trouve pas ces dépendances. Sous Windows, utilisez un terminal développeur x64 et rendez les DLL accessibles à l’application et aux exécutables de test. Paquet autonome # Activez CYVIDEOLAB_DESKTOP=ON et pointez CYVIDEOLAB_CYUI_SOURCE_DIR vers la copie de CyUI. Utilisez SDL3 3.4 ou ultérieur, ou indiquez ses sources avec CYVIDEOLAB_SDL3_SOURCE_DIR . Le chat et MCP utilisent CMake 3.24 ou ultérieur et le préfixe natif CyToolsCore 0.14.1 compilé avec la révision épinglée de CyMCPSDK 0.7.2. Fournissez ce préfixe dans CMAKE_PREFIX_PATH . Désactivez CYVIDEOLAB_MCP et CYVIDEOLAB_CHAT pour compiler le lecteur seul. Installez le composant Desktop pour obtenir bin/cyvideolab_desktop.exe sous Windows avec ses fichiers d’aide. Pour une installation portable, indiquez CYVIDEOLAB_WINDOWS_RUNTIME_DIRS et CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES avant la compilation. Le système cible utilise le runtime Visual C++ correspondant. Le README du dépôt détaille les commandes qui construisent le préfixe CyToolsCore. Exécuter le corpus de validation # Compilez avec CYVIDEOLAB_VALIDATION=ON . Utilisez cyvideolab_reference_media pour télécharger les médias sources épinglés et cyvideolab_corpus pour générer les clips de contrôle et le manifeste. Les cas H.264 nécessitent un exécutable FFmpeg avec libx264. Sélectionnez-le avec CYVIDEOLAB_CORPUS_FFMPEG_EXECUTABLE . sh Copier cmake --build build/release --target cyvideolab_reference_media cmake --build build/release --target cyvideolab_corpus cyvideolab_validation fetch-models model-cache cyvideolab_validation report video.mp4 report.json model-cache cyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache Lancez cyvideolab_validation depuis son dossier de compilation ou d’installation, ou ajoutez ce dossier au PATH. La commande de téléchargement des poids utilise une compilation avec HTTPS. cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release cmake --build build/release --config Release ctest --test-dir build/release -C Release --output-on-failure cmake --install build/release --config Release --prefix build/install cmake --build build/release --target cyvideolab_reference_media cmake --build build/release --target cyvideolab_corpus cyvideolab_validation fetch-models model-cache cyvideolab_validation report video.mp4 report.json model-cache cyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache",
+      "headings": [
+        {
+          "id": "dependencies",
+          "text": "Dépendances",
+          "level": 2
+        },
+        {
+          "id": "desktop",
+          "text": "Paquet autonome",
+          "level": 2
+        },
+        {
+          "id": "corpus",
+          "text": "Exécuter le corpus de validation",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5"
+      ],
+      "languages": [
+        "bash"
+      ],
+      "code": "cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release\ncmake --build build/release --config Release\nctest --test-dir build/release -C Release --output-on-failure\ncmake --install build/release --config Release --prefix build/install\ncmake --build build/release --target cyvideolab_reference_media\ncmake --build build/release --target cyvideolab_corpus\ncyvideolab_validation fetch-models model-cache\ncyvideolab_validation report video.mp4 report.json model-cache\ncyvideolab_validation corpus build/release/validation/corpus/manifest.json results model-cache",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "f1b2ed5fcd32"
+    },
+    {
+      "id": "detectors",
+      "title": "Détecteurs et modèles",
+      "description": "Détecteurs et modèles · CyVideoLab",
+      "section": "Utiliser CyVideoLab",
+      "order": 2,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"signals\">Interpréter les signaux<a class=\"heading-anchor\" href=\"#/fr/detectors/signals\" aria-label=\"Lien vers Interpréter les signaux\">#</a></h2><table>\n<thead>\n<tr>\n<th>Détecteur</th>\n<th>Signal</th>\n<th>Facteurs à prendre en compte</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Face-swap</td>\n<td>Scores CLIP sur les crops de visages échantillonnés</td>\n<td>Le domaine et le seuil influent sur le résultat. Plusieurs manipulations faciales peuvent faire monter le score.</td>\n</tr>\n<tr>\n<td>Lip-sync</td>\n<td>Décalage entre l’ouverture des lèvres et l’activité audio</td>\n<td>Une valeur positive indique que l’audio suit le mouvement visible. Un doublage, une voix hors champ ou un montage peuvent l’expliquer.</td>\n</tr>\n<tr>\n<td>Objet effacé</td>\n<td>Un objet mobile disparaît localement et reste absent</td>\n<td>L’occultation, un mouvement hors de la zone de recherche et l’inpainting continu peuvent perturber la détection.</td>\n</tr>\n<tr>\n<td>Double compression</td>\n<td>Motif d’images P H.264 compatible avec un ancien GOP</td>\n<td>Les GOP alignés, l’encodage adaptatif et un contenu naturellement périodique affectent la sensibilité ou la spécificité.</td>\n</tr>\n</tbody></table>\n<p>Examinez les indices dans leur contexte. Une image clé traduit une décision d’encodage. Un tag d’encodeur est une métadonnée déclarée. Les mesures rPPG, l’activité audio et le flux optique s’interprètent selon le domaine de la vidéo.</p>\n<h2 id=\"models\">Installer les poids des détecteurs<a class=\"heading-anchor\" href=\"#/fr/detectors/models\" aria-label=\"Lien vers Installer les poids des détecteurs\">#</a></h2><p>Ouvrez <strong>Modèles</strong> et téléchargez les poids requis. L’application vérifie leur taille et leur SHA-256 d’après le manifeste épinglé. YuNet sert au suivi des visages. Ajoutez Face Mesh pour le lip-sync et les poids CLIP pour le face-swap. Utilisez une compilation qui inclut le détecteur correspondant.</p>\n<p>Pour partager les poids entre l’application et le validateur sur la même machine, pointez les deux vers le même cache. Sélectionnez-le avec <code>--model-cache</code>. Indiquez un fichier PEM avec <code>--ca-bundle</code> si le transport HTTPS en a besoin. <a href=\"#/fr/build/dependencies\">Détails de compilation</a></p>\n",
+      "text": "Interpréter les signaux # Détecteur Signal Facteurs à prendre en compte Face-swap Scores CLIP sur les crops de visages échantillonnés Le domaine et le seuil influent sur le résultat. Plusieurs manipulations faciales peuvent faire monter le score. Lip-sync Décalage entre l’ouverture des lèvres et l’activité audio Une valeur positive indique que l’audio suit le mouvement visible. Un doublage, une voix hors champ ou un montage peuvent l’expliquer. Objet effacé Un objet mobile disparaît localement et reste absent L’occultation, un mouvement hors de la zone de recherche et l’inpainting continu peuvent perturber la détection. Double compression Motif d’images P H.264 compatible avec un ancien GOP Les GOP alignés, l’encodage adaptatif et un contenu naturellement périodique affectent la sensibilité ou la spécificité. Examinez les indices dans leur contexte. Une image clé traduit une décision d’encodage. Un tag d’encodeur est une métadonnée déclarée. Les mesures rPPG, l’activité audio et le flux optique s’interprètent selon le domaine de la vidéo. Installer les poids des détecteurs # Ouvrez Modèles et téléchargez les poids requis. L’application vérifie leur taille et leur SHA-256 d’après le manifeste épinglé. YuNet sert au suivi des visages. Ajoutez Face Mesh pour le lip-sync et les poids CLIP pour le face-swap. Utilisez une compilation qui inclut le détecteur correspondant. Pour partager les poids entre l’application et le validateur sur la même machine, pointez les deux vers le même cache. Sélectionnez-le avec --model-cache . Indiquez un fichier PEM avec --ca-bundle si le transport HTTPS en a besoin. Détails de compilation",
+      "headings": [
+        {
+          "id": "signals",
+          "text": "Interpréter les signaux",
+          "level": 2
+        },
+        {
+          "id": "models",
+          "text": "Installer les poids des détecteurs",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/build/dependencies"
+      ],
+      "kind": "guide",
+      "revision": "c948077cea26"
+    },
+    {
+      "id": "integration",
+      "title": "Bibliothèque, interface et plugins",
+      "description": "Bibliothèque, interface et plugins · CyVideoLab",
+      "section": "Référence développeur",
+      "order": 5,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"library\">Lier la bibliothèque C++<a class=\"heading-anchor\" href=\"#/fr/integration/library\" aria-label=\"Lien vers Lier la bibliothèque C++\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">find_package</span><span class=\"token punctuation\">(</span>CyVideoLab <span class=\"token number\">0.2</span> CONFIG REQUIRED<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>mon_application <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">CyVideoLab::CyVideoLab</span><span class=\"token punctuation\">)</span></span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyvideolab/cyvideolab.hpp></span></span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token keyword\">const</span> cyvideolab<span class=\"token double-colon punctuation\">::</span>ModelCache <span class=\"token function\">cache</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"model-cache\"</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"><span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span> report <span class=\"token operator\">=</span> cyvideolab<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">build_forensic_report</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"video.mp4\"</span><span class=\"token punctuation\">,</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">,</span> <span class=\"token operator\">&amp;</span>cache<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\"><span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span> json <span class=\"token operator\">=</span> cyvideolab<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">forensic_report_json</span><span class=\"token punctuation\">(</span>report<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><table>\n<thead>\n<tr>\n<th>API</th>\n<th>Utilisation</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>inspect_media</code>, <code>inspect_container</code>, <code>software_traces</code></td>\n<td>Pistes, métadonnées des codecs et conteneurs, emplacements reconnus d’encodeur ou de XMP.</td>\n</tr>\n<tr>\n<td><code>visit_packets</code>, <code>visit_video_frames</code>, <code>visit_audio_frames</code></td>\n<td>Parcourir les paquets et données décodées avec leurs horodatages. Les vues d’images sont valides pendant le callback.</td>\n</tr>\n<tr>\n<td><code>visit_gops</code>, <code>analyze_timeline</code></td>\n<td>Images clés, coupes, doublons, gels et écarts de présentation.</td>\n</tr>\n<tr>\n<td><code>analyze_motion</code>, <code>visit_motion</code>, <code>measure_projective_consistency</code></td>\n<td>Flux optique, différences compensées et correspondances dans les ombres ou reflets sélectionnées par l’analyste.</td>\n</tr>\n<tr>\n<td><code>visit_faces</code>, <code>detect_blinks</code>, <code>estimate_pulse</code></td>\n<td>Pistes YuNet, clignements estimés à partir d’une courbe d’ouverture et estimation expérimentale du pouls par la couleur de la peau.</td>\n</tr>\n<tr>\n<td><code>audio_rms</code>, <code>estimate_activity_offset</code></td>\n<td>Activité audio et corrélation avec un signal d’activité de la bouche fourni par l’appelant.</td>\n</tr>\n<tr>\n<td><code>build_forensic_report</code>, <code>build_forensic_report_with_plugins</code></td>\n<td>Produire le rapport versionné. Choisir un sous-ensemble avec <code>ReportOptions::detectors</code>.</td>\n</tr>\n<tr>\n<td><code>sha256_file</code>, <code>ModelCache</code>, <code>https_transport</code></td>\n<td>Vérifier les fichiers et télécharger explicitement des poids épinglés.</td>\n</tr>\n</tbody></table>\n<h2 id=\"cyui\">Intégrer la vue CyUI<a class=\"heading-anchor\" href=\"#/fr/integration/cyui\" aria-label=\"Lien vers Intégrer la vue CyUI\">#</a></h2><p>Compilez avec <code>CYVIDEOLAB_CYUI=ON</code> et liez <code>CyVideoLab::CyUI</code>. Fournissez un <code>PlaybackSource</code> et l’état du média actif à <code>ForensicView</code>. Associez le rapport avec <code>set_report</code> puis dessinez la vue dans la frame ImGui de l’hôte. Pour une disposition personnalisée, utilisez <code>draw_player</code>, <code>draw_timeline</code> et <code>draw_observations</code>. Réinitialisez le rapport au changement de média.</p>\n<h2 id=\"plugins\">Charger un plugin d’analyse<a class=\"heading-anchor\" href=\"#/fr/integration/plugins\" aria-label=\"Lien vers Charger un plugin d’analyse\">#</a></h2><p><code>AnalysisPlugin::load</code> prend le chemin explicite d’une DLL ou d’un module partagé POSIX compatible avec l’architecture de l’hôte. Les plugins s’exécutent avec les droits du processus hôte. Utilisez des binaires de confiance et placez les dépendances privées à côté de la DLL sous Windows. L’exemple dans <code>examples/source_duration</code> lit la durée de la source.</p>\n<p>Incluez <code>cyvideolab/plugin_abi.h</code> et exportez <code>cyvideolab_plugin_v1</code> en liaison C. Utilisez un identifiant unique en minuscules séparées par des points. Le manifeste déclare le nom, la version, la licence SPDX, la source et les poids éventuels. Pour chaque poids, indiquez son identifiant, sa version, son URL HTTPS, son SHA-256, sa taille en octets, sa licence, l’URL de celle-ci et sa source. L’hôte fournit les chemins des poids vérifiés et un callback d’annulation coopérative.</p>\n<p>Appelez une seule fois <code>publish_result</code> sur le thread d’analyse avec un objet JSON UTF-8 contenant <code>status</code>. Les observations indiquent <code>kind</code>, <code>alert</code> et les éléments de preuve éventuels. Les mesures contiennent un nom, une unité et un nombre ou null. Le manifeste est limité à 256 Kio et le résultat à 16 Mio. Dans l’application autonome, utilisez l’argument répétable <code>--plugin</code>.</p>\n",
+      "text": "Lier la bibliothèque C++ # cmake Copier find_package ( CyVideoLab 0.2 CONFIG REQUIRED ) target_link_libraries ( mon_application PRIVATE CyVideoLab::CyVideoLab ) cpp Copier # include <cyvideolab/cyvideolab.hpp> const cyvideolab :: ModelCache cache ( \"model-cache\" ) ; const auto report = cyvideolab :: build_forensic_report ( \"video.mp4\" , { } , & cache ) ; const auto json = cyvideolab :: forensic_report_json ( report ) ; API Utilisation inspect_media , inspect_container , software_traces Pistes, métadonnées des codecs et conteneurs, emplacements reconnus d’encodeur ou de XMP. visit_packets , visit_video_frames , visit_audio_frames Parcourir les paquets et données décodées avec leurs horodatages. Les vues d’images sont valides pendant le callback. visit_gops , analyze_timeline Images clés, coupes, doublons, gels et écarts de présentation. analyze_motion , visit_motion , measure_projective_consistency Flux optique, différences compensées et correspondances dans les ombres ou reflets sélectionnées par l’analyste. visit_faces , detect_blinks , estimate_pulse Pistes YuNet, clignements estimés à partir d’une courbe d’ouverture et estimation expérimentale du pouls par la couleur de la peau. audio_rms , estimate_activity_offset Activité audio et corrélation avec un signal d’activité de la bouche fourni par l’appelant. build_forensic_report , build_forensic_report_with_plugins Produire le rapport versionné. Choisir un sous-ensemble avec ReportOptions::detectors . sha256_file , ModelCache , https_transport Vérifier les fichiers et télécharger explicitement des poids épinglés. Intégrer la vue CyUI # Compilez avec CYVIDEOLAB_CYUI=ON et liez CyVideoLab::CyUI . Fournissez un PlaybackSource et l’état du média actif à ForensicView . Associez le rapport avec set_report puis dessinez la vue dans la frame ImGui de l’hôte. Pour une disposition personnalisée, utilisez draw_player , draw_timeline et draw_observations . Réinitialisez le rapport au changement de média. Charger un plugin d’analyse # AnalysisPlugin::load prend le chemin explicite d’une DLL ou d’un module partagé POSIX compatible avec l’architecture de l’hôte. Les plugins s’exécutent avec les droits du processus hôte. Utilisez des binaires de confiance et placez les dépendances privées à côté de la DLL sous Windows. L’exemple dans examples/source_duration lit la durée de la source. Incluez cyvideolab/plugin_abi.h et exportez cyvideolab_plugin_v1 en liaison C. Utilisez un identifiant unique en minuscules séparées par des points. Le manifeste déclare le nom, la version, la licence SPDX, la source et les poids éventuels. Pour chaque poids, indiquez son identifiant, sa version, son URL HTTPS, son SHA-256, sa taille en octets, sa licence, l’URL de celle-ci et sa source. L’hôte fournit les chemins des poids vérifiés et un callback d’annulation coopérative. Appelez une seule fois publish_result sur le thread d’analyse avec un objet JSON UTF-8 contenant status . Les observations indiquent kind , alert et les éléments de preuve éventuels. Les mesures contiennent un nom, une unité et un nombre ou null. Le manifeste est limité à 256 Kio et le résultat à 16 Mio. Dans l’application autonome, utilisez l’argument répétable --plugin . find_package(CyVideoLab 0.2 CONFIG REQUIRED) target_link_libraries(mon_application PRIVATE CyVideoLab::CyVideoLab) #include <cyvideolab/cyvideolab.hpp> const cyvideolab::ModelCache cache(\"model-cache\"); const auto report = cyvideolab::build_forensic_report(\"video.mp4\", {}, &cache); const auto json = cyvideolab::forensic_report_json(report);",
+      "headings": [
+        {
+          "id": "library",
+          "text": "Lier la bibliothèque C++",
+          "level": 2
+        },
+        {
+          "id": "cyui",
+          "text": "Intégrer la vue CyUI",
+          "level": 2
+        },
+        {
+          "id": "plugins",
+          "text": "Charger un plugin d’analyse",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5"
+      ],
+      "languages": [
+        "cmake",
+        "cpp"
+      ],
+      "code": "find_package(CyVideoLab 0.2 CONFIG REQUIRED)\ntarget_link_libraries(mon_application PRIVATE CyVideoLab::CyVideoLab)\n#include <cyvideolab/cyvideolab.hpp>\n\nconst cyvideolab::ModelCache cache(\"model-cache\");\nconst auto report = cyvideolab::build_forensic_report(\"video.mp4\", {}, &cache);\nconst auto json = cyvideolab::forensic_report_json(report);",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "cc8eaef891a7"
+    },
+    {
+      "id": "overview",
+      "title": "Vue d’ensemble",
+      "description": "Vue d’ensemble · CyVideoLab",
+      "section": "Utiliser CyVideoLab",
+      "order": 0,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"getting-started\">Lancer une analyse<a class=\"heading-anchor\" href=\"#/fr/overview/getting-started\" aria-label=\"Lien vers Lancer une analyse\">#</a></h2><p>CyVideoLab mesure et localise des signaux dans une vidéo. L’application autonome réunit le lecteur, la chronologie, les observations et le chat IA optionnel.</p>\n<ol>\n<li>Choisissez <strong>Ouvrir une vidéo</strong> ou glissez un fichier MP4, MOV ou MKV dans l’application.</li>\n<li>Cliquez sur <strong>Analyser</strong> pour exécuter les détecteurs disponibles. Le panneau <strong>Modèles</strong> permet de télécharger les poids optionnels à la demande.</li>\n<li>Cliquez sur un repère dans la chronologie pour atteindre l’observation associée. Examinez l’image sélectionnée dans le lecteur.</li>\n<li>Utilisez <strong>Enregistrer le rapport</strong> pour exporter le JSON versionné. Pour le relire, chargez la même vidéo et choisissez <strong>Ouvrir un rapport</strong>.</li>\n</ol>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"timeline\" data-config=\"{&quot;id&quot;:&quot;timeline&quot;,&quot;src&quot;:&quot;assets/timeline-fr.png&quot;,&quot;alt&quot;:&quot;CyVideoLab affiche l’alerte d’objet effacé à 00:00.400 dans la chronologie&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/timeline-fr.png\" alt=\"CyVideoLab affiche l’alerte d’objet effacé à 00:00.400 dans la chronologie\" loading=\"lazy\" decoding=\"async\"></figure><p>Essayez la vidéo synthétique <code>videos-test/03-montages-et-controles/objet-efface.mkv</code>. Son carré mobile disparaît à 00:00.400. Comparez le résultat avec <code>objet-present.mkv</code>, où le carré reste visible.</p>\n<p>Voir <a href=\"#/fr/reports/timeline\">le lecteur et les rapports</a>, <a href=\"#/fr/detectors/signals\">l’interprétation des détecteurs</a> ou <a href=\"#/fr/assistant/ollama\">la connexion du chat IA</a>.</p>\n",
+      "text": "Lancer une analyse # CyVideoLab mesure et localise des signaux dans une vidéo. L’application autonome réunit le lecteur, la chronologie, les observations et le chat IA optionnel. Choisissez Ouvrir une vidéo ou glissez un fichier MP4, MOV ou MKV dans l’application. Cliquez sur Analyser pour exécuter les détecteurs disponibles. Le panneau Modèles permet de télécharger les poids optionnels à la demande. Cliquez sur un repère dans la chronologie pour atteindre l’observation associée. Examinez l’image sélectionnée dans le lecteur. Utilisez Enregistrer le rapport pour exporter le JSON versionné. Pour le relire, chargez la même vidéo et choisissez Ouvrir un rapport . Essayez la vidéo synthétique videos-test/03-montages-et-controles/objet-efface.mkv . Son carré mobile disparaît à 00:00.400. Comparez le résultat avec objet-present.mkv , où le carré reste visible. Voir le lecteur et les rapports , l’interprétation des détecteurs ou la connexion du chat IA .",
+      "headings": [
+        {
+          "id": "getting-started",
+          "text": "Lancer une analyse",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/timeline-fr.png"
+      ],
+      "links": [
+        "#/fr/reports/timeline",
+        "#/fr/detectors/signals",
+        "#/fr/assistant/ollama"
+      ],
+      "kind": "media",
+      "revision": "8ce5a11fbde1"
+    },
+    {
+      "id": "reports",
+      "title": "Chronologie et rapports",
+      "description": "Chronologie et rapports · CyVideoLab",
+      "section": "Utiliser CyVideoLab",
+      "order": 1,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"timeline\">Parcourir les observations<a class=\"heading-anchor\" href=\"#/fr/reports/timeline\" aria-label=\"Lien vers Parcourir les observations\">#</a></h2><p>Cliquez sur la règle pour vous déplacer, ou sur un repère pour atteindre son image et ouvrir ses mesures. Zoomez à la molette et déplacez la vue avec le bouton du milieu. Désactivez <strong>Alertes seules</strong> pour afficher les autres observations. <strong>Voir l’image précédente</strong> est disponible si le détecteur a conservé la dernière région visible d’un objet disparu.</p>\n<p>Utilisez Espace pour lancer ou arrêter la lecture et les flèches gauche et droite pour avancer ou reculer d’une image. Ctrl+O ouvre la vidéo, Ctrl+I importe un rapport et Ctrl+S l’exporte. L’application vérifie le SHA-256 du média avant d’y associer un rapport importé.</p>\n<h2 id=\"json\">Interpréter le JSON<a class=\"heading-anchor\" href=\"#/fr/reports/json\" aria-label=\"Lien vers Interpréter le JSON\">#</a></h2><p>Le schéma v1 identifie la source par son nom, sa taille et son SHA-256. Chaque détecteur indique <code>completed</code>, <code>insufficient_data</code>, <code>unavailable</code> ou <code>failed</code>. Une analyse terminée peut produire zéro alerte. Le rapport peut inclure les résultats des plugins natifs et ceux des quatre détecteurs intégrés.</p>\n<p>Les indices d’image commencent à zéro. Les temps numériques suivent l’horloge de présentation de la source. Lorsqu’il existe, <code>pts</code> conserve les ticks et leur base de temps. Le lecteur et le chat affichent le temps à partir du début de la vidéo. Chaque région indique l’image concernée et utilise les coordonnées du raster d’analyse. Les mesures ont un nom et une unité.</p>\n",
+      "text": "Parcourir les observations # Cliquez sur la règle pour vous déplacer, ou sur un repère pour atteindre son image et ouvrir ses mesures. Zoomez à la molette et déplacez la vue avec le bouton du milieu. Désactivez Alertes seules pour afficher les autres observations. Voir l’image précédente est disponible si le détecteur a conservé la dernière région visible d’un objet disparu. Utilisez Espace pour lancer ou arrêter la lecture et les flèches gauche et droite pour avancer ou reculer d’une image. Ctrl+O ouvre la vidéo, Ctrl+I importe un rapport et Ctrl+S l’exporte. L’application vérifie le SHA-256 du média avant d’y associer un rapport importé. Interpréter le JSON # Le schéma v1 identifie la source par son nom, sa taille et son SHA-256. Chaque détecteur indique completed , insufficient_data , unavailable ou failed . Une analyse terminée peut produire zéro alerte. Le rapport peut inclure les résultats des plugins natifs et ceux des quatre détecteurs intégrés. Les indices d’image commencent à zéro. Les temps numériques suivent l’horloge de présentation de la source. Lorsqu’il existe, pts conserve les ticks et leur base de temps. Le lecteur et le chat affichent le temps à partir du début de la vidéo. Chaque région indique l’image concernée et utilise les coordonnées du raster d’analyse. Les mesures ont un nom et une unité.",
+      "headings": [
+        {
+          "id": "timeline",
+          "text": "Parcourir les observations",
+          "level": 2
+        },
+        {
+          "id": "json",
+          "text": "Interpréter le JSON",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "6666f4cdd566"
+    }
+  ]
+}

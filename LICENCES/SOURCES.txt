@@ -1,0 +1,16 @@
+CyToolsCore 0.14.1 (MIT)
+https://github.com/MrMybal/CyToolsCore/tree/57d1dc8943dffa906d12447135303c7168e1a862
+https://github.com/MrMybal/CyToolsCore/blob/57d1dc8943dffa906d12447135303c7168e1a862/Docs/NativeCommunication.md
+
+CyMCPSDK 0.7.2 (MIT)
+https://github.com/MrMybal/CyMCPSDK/tree/e562c731a146d599e3404718ea8414bb5b96b66d
+
+CyModelHub native client (MIT)
+https://github.com/MrMybal/CyModelHub/tree/3c69e5fd0b87d1e4640a6147d0120ff8c0d6a32e
+
+nlohmann/json 3.12.0: https://github.com/nlohmann/json
+cpp-httplib 0.66.0: https://github.com/yhirose/cpp-httplib
+PicoSHA2: https://github.com/okdshin/PicoSHA2
+
+CyDoc offline documentation (MIT)
+https://github.com/MrMybal/CyDoc/tree/93f64486d61dae27a94ae1e5a05a20f6edd99914

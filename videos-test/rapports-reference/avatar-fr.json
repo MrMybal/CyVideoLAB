@@ -1,0 +1,1443 @@
+{
+  "detectors": [
+    {
+      "audio_stream": null,
+      "detail": "",
+      "limitations": [
+        "Frame-level manipulation score; threshold needs validation for each domain.",
+        "Faces below the size or tracking threshold are outside coverage."
+      ],
+      "method": "clip_face_manipulation",
+      "method_version": "1",
+      "models": [
+        {
+          "id": "opencv-yunet",
+          "license": "MIT",
+          "license_url": "https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE",
+          "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "source": "https://github.com/opencv/opencv_zoo/tree/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet",
+          "version": "2023mar"
+        },
+        {
+          "id": "clip-face",
+          "license": "MIT",
+          "license_url": "https://huggingface.co/yermandy/deepfake-detection/blob/9a6857ec642deb57373c5437be803a199468b8c6/README.md",
+          "sha256": "55c54d3f4d301ce07f0d08126fc4202572d20ea6952b039bc7a949a43714157d",
+          "source": "https://github.com/yermandy/deepfake-detection",
+          "version": "2024"
+        }
+      ],
+      "observations": [
+        {
+          "alert": false,
+          "end": {
+            "frame": 0,
+            "pts": {
+              "ticks": 0,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.0
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.16026602685451508
+            }
+          ],
+          "region": {
+            "frame": 0,
+            "height": 261.0650939941406,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 231.21029663085938,
+            "x": 160.3892364501953,
+            "y": 25.870208740234375
+          },
+          "start": {
+            "frame": 0,
+            "pts": {
+              "ticks": 0,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.0
+          },
+          "track_id": 0
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 10,
+            "pts": {
+              "ticks": 5120,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.4
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.2146914005279541
+            }
+          ],
+          "region": {
+            "frame": 10,
+            "height": 263.5267333984375,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 227.84194946289063,
+            "x": 170.75502014160156,
+            "y": 26.133926391601563
+          },
+          "start": {
+            "frame": 10,
+            "pts": {
+              "ticks": 5120,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.4
+          },
+          "track_id": 1
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 23,
+            "pts": {
+              "ticks": 11776,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.92
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.19682618975639343
+            }
+          ],
+          "region": {
+            "frame": 23,
+            "height": 268.18829345703125,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 232.941162109375,
+            "x": 161.05166625976563,
+            "y": 21.554794311523438
+          },
+          "start": {
+            "frame": 23,
+            "pts": {
+              "ticks": 11776,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.92
+          },
+          "track_id": 1
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 36,
+            "pts": {
+              "ticks": 18432,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 1.44
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.23863889276981354
+            }
+          ],
+          "region": {
+            "frame": 36,
+            "height": 253.0868377685547,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 226.0538787841797,
+            "x": 198.7628173828125,
+            "y": 38.738990783691406
+          },
+          "start": {
+            "frame": 36,
+            "pts": {
+              "ticks": 18432,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 1.44
+          },
+          "track_id": 1
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 50,
+            "pts": {
+              "ticks": 25600,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 2.0
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.2422056347131729
+            }
+          ],
+          "region": {
+            "frame": 50,
+            "height": 250.8507080078125,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 217.64208984375,
+            "x": 177.81961059570313,
+            "y": 29.5748291015625
+          },
+          "start": {
+            "frame": 50,
+            "pts": {
+              "ticks": 25600,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 2.0
+          },
+          "track_id": 2
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 63,
+            "pts": {
+              "ticks": 32256,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 2.52
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.2786492109298706
+            }
+          ],
+          "region": {
+            "frame": 63,
+            "height": 254.28555297851563,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 219.1437530517578,
+            "x": 175.5709228515625,
+            "y": 36.07093811035156
+          },
+          "start": {
+            "frame": 63,
+            "pts": {
+              "ticks": 32256,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 2.52
+          },
+          "track_id": 2
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 76,
+            "pts": {
+              "ticks": 38912,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 3.04
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.2755194306373596
+            }
+          ],
+          "region": {
+            "frame": 76,
+            "height": 248.46688842773438,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 219.879150390625,
+            "x": 173.98382568359375,
+            "y": 33.18104553222656
+          },
+          "start": {
+            "frame": 76,
+            "pts": {
+              "ticks": 38912,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 3.04
+          },
+          "track_id": 2
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 98,
+            "pts": {
+              "ticks": 50176,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 3.92
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.21272225677967072
+            }
+          ],
+          "region": {
+            "frame": 98,
+            "height": 286.51226806640625,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 238.13453674316406,
+            "x": 183.46163940429688,
+            "y": 31.193496704101563
+          },
+          "start": {
+            "frame": 98,
+            "pts": {
+              "ticks": 50176,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 3.92
+          },
+          "track_id": 3
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 121,
+            "pts": {
+              "ticks": 61952,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 4.84
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.22000709176063538
+            }
+          ],
+          "region": {
+            "frame": 121,
+            "height": 265.74822998046875,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 225.0557098388672,
+            "x": 195.22573852539063,
+            "y": 34.242584228515625
+          },
+          "start": {
+            "frame": 121,
+            "pts": {
+              "ticks": 61952,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 4.84
+          },
+          "track_id": 4
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 134,
+            "pts": {
+              "ticks": 68608,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 5.36
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.2465333491563797
+            }
+          ],
+          "region": {
+            "frame": 134,
+            "height": 257.7234802246094,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 220.55029296875,
+            "x": 177.87271118164063,
+            "y": 22.496337890625
+          },
+          "start": {
+            "frame": 134,
+            "pts": {
+              "ticks": 68608,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 5.36
+          },
+          "track_id": 4
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 147,
+            "pts": {
+              "ticks": 75264,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 5.88
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.21535073220729828
+            }
+          ],
+          "region": {
+            "frame": 147,
+            "height": 247.2112274169922,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 221.9560546875,
+            "x": 173.80621337890625,
+            "y": 27.461280822753906
+          },
+          "start": {
+            "frame": 147,
+            "pts": {
+              "ticks": 75264,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 5.88
+          },
+          "track_id": 4
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 160,
+            "pts": {
+              "ticks": 81920,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.4
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.22337706387043
+            }
+          ],
+          "region": {
+            "frame": 160,
+            "height": 269.78485107421875,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 221.84579467773438,
+            "x": 174.82823181152344,
+            "y": 18.252471923828125
+          },
+          "start": {
+            "frame": 160,
+            "pts": {
+              "ticks": 81920,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.4
+          },
+          "track_id": 4
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 194,
+            "pts": {
+              "ticks": 99328,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 7.76
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.24148939549922943
+            }
+          ],
+          "region": {
+            "frame": 194,
+            "height": 276.3943176269531,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 224.82635498046875,
+            "x": 175.176513671875,
+            "y": 15.473831176757813
+          },
+          "start": {
+            "frame": 194,
+            "pts": {
+              "ticks": 99328,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 7.76
+          },
+          "track_id": 5
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 207,
+            "pts": {
+              "ticks": 105984,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.28
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.18535661697387695
+            }
+          ],
+          "region": {
+            "frame": 207,
+            "height": 241.0288543701172,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 224.0806427001953,
+            "x": 184.37091064453125,
+            "y": 30.746116638183594
+          },
+          "start": {
+            "frame": 207,
+            "pts": {
+              "ticks": 105984,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.28
+          },
+          "track_id": 5
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 221,
+            "pts": {
+              "ticks": 113152,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.84
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.19253936409950256
+            }
+          ],
+          "region": {
+            "frame": 221,
+            "height": 256.98822021484375,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 214.00111389160156,
+            "x": 179.63284301757813,
+            "y": 27.9146728515625
+          },
+          "start": {
+            "frame": 221,
+            "pts": {
+              "ticks": 113152,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.84
+          },
+          "track_id": 5
+        },
+        {
+          "alert": false,
+          "end": {
+            "frame": 240,
+            "pts": {
+              "ticks": 122880,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 9.6
+          },
+          "evidence_frames": [],
+          "kind": "face_manipulation_score",
+          "metrics": [
+            {
+              "name": "model_score",
+              "unit": "score",
+              "value": 0.1883239597082138
+            }
+          ],
+          "region": {
+            "frame": 240,
+            "height": 232.22703552246094,
+            "raster_height": 640,
+            "raster_width": 640,
+            "width": 216.30471801757813,
+            "x": 193.80870056152344,
+            "y": 41.210716247558594
+          },
+          "start": {
+            "frame": 240,
+            "pts": {
+              "ticks": 122880,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 9.6
+          },
+          "track_id": 6
+        }
+      ],
+      "settings": [
+        {
+          "name": "analysis_dimension",
+          "unit": "px",
+          "value": 640.0
+        },
+        {
+          "name": "face_detection_threshold",
+          "unit": "score",
+          "value": 0.8999999761581421
+        },
+        {
+          "name": "minimum_track_iou",
+          "unit": "ratio",
+          "value": 0.30000001192092896
+        },
+        {
+          "name": "maximum_missed_frames",
+          "unit": "frames",
+          "value": 5.0
+        },
+        {
+          "name": "sample_interval",
+          "unit": "s",
+          "value": 0.5
+        },
+        {
+          "name": "score_threshold",
+          "unit": "score",
+          "value": 0.5
+        },
+        {
+          "name": "minimum_face_pixels",
+          "unit": "px",
+          "value": 64.0
+        }
+      ],
+      "status": "completed",
+      "summary": [],
+      "tool": "face_swap",
+      "video_stream": 0
+    },
+    {
+      "audio_stream": 1,
+      "detail": "The input did not provide enough usable evidence for this detector.",
+      "limitations": [
+        "Measures timing between mouth aperture and audio activity; phonetic agreement is outside scope.",
+        "Dubbing, multiple speakers and off-camera speech can affect the measurement."
+      ],
+      "method": "face_mesh_audio_envelope",
+      "method_version": "1",
+      "models": [
+        {
+          "id": "opencv-yunet",
+          "license": "MIT",
+          "license_url": "https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE",
+          "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+          "source": "https://github.com/opencv/opencv_zoo/tree/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet",
+          "version": "2023mar"
+        },
+        {
+          "id": "mediapipe-face-mesh",
+          "license": "Apache-2.0",
+          "license_url": "https://huggingface.co/naklitechie/face-landmarks-onnx/blob/575c33816c840c5b156398adb485e4f8d138adc2/LICENSE",
+          "sha256": "f38c3321ceffbc9e95103480ad38cc3f52e7e1bde2bcee7cd9355d0b9138ac0c",
+          "source": "https://github.com/google-ai-edge/mediapipe",
+          "version": "v2"
+        }
+      ],
+      "observations": [],
+      "settings": [
+        {
+          "name": "analysis_dimension",
+          "unit": "px",
+          "value": 640.0
+        },
+        {
+          "name": "face_detection_threshold",
+          "unit": "score",
+          "value": 0.8999999761581421
+        },
+        {
+          "name": "minimum_track_iou",
+          "unit": "ratio",
+          "value": 0.30000001192092896
+        },
+        {
+          "name": "maximum_missed_frames",
+          "unit": "frames",
+          "value": 5.0
+        },
+        {
+          "name": "window",
+          "unit": "s",
+          "value": 3.0
+        },
+        {
+          "name": "step",
+          "unit": "s",
+          "value": 1.5
+        },
+        {
+          "name": "maximum_lag",
+          "unit": "s",
+          "value": 0.5
+        },
+        {
+          "name": "minimum_correlation",
+          "unit": "ratio",
+          "value": 0.35
+        },
+        {
+          "name": "alarm_lag",
+          "unit": "s",
+          "value": 0.12
+        },
+        {
+          "name": "minimum_agreeing_windows",
+          "unit": "windows",
+          "value": 2.0
+        },
+        {
+          "name": "agreement_tolerance",
+          "unit": "s",
+          "value": 0.08
+        }
+      ],
+      "status": "insufficient_data",
+      "summary": [],
+      "tool": "lip_sync",
+      "video_stream": 0
+    },
+    {
+      "audio_stream": null,
+      "detail": "",
+      "limitations": [
+        "Detects a local disappearance after visible motion.",
+        "Occlusion and departures from the search region can resemble removal.",
+        "Continuous inpainting can leave no detectable transition."
+      ],
+      "method": "motion_patch_disappearance",
+      "method_version": "1",
+      "models": [],
+      "observations": [
+        {
+          "alert": true,
+          "end": {
+            "frame": 3,
+            "pts": {
+              "ticks": 1536,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.12
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.15603768404930138
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.21804899948142062
+            }
+          ],
+          "region": {
+            "frame": 1,
+            "height": 46.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 59.0,
+            "x": 149.0,
+            "y": 101.0
+          },
+          "start": {
+            "frame": 2,
+            "pts": {
+              "ticks": 1024,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 0.08
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 30,
+            "pts": {
+              "ticks": 15360,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 1.2
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.17695244055068834
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.19692275453406163
+            }
+          ],
+          "region": {
+            "frame": 28,
+            "height": 47.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 40.0,
+            "x": 162.0,
+            "y": 112.0
+          },
+          "start": {
+            "frame": 29,
+            "pts": {
+              "ticks": 14848,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 1.16
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 154,
+            "pts": {
+              "ticks": 78848,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.16
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.25057763645998943
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.20131333769004034
+            }
+          ],
+          "region": {
+            "frame": 152,
+            "height": 15.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 37.0,
+            "x": 128.0,
+            "y": 85.0
+          },
+          "start": {
+            "frame": 153,
+            "pts": {
+              "ticks": 78336,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.12
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 159,
+            "pts": {
+              "ticks": 81408,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.36
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.16739869281045752
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.23615368049205776
+            }
+          ],
+          "region": {
+            "frame": 157,
+            "height": 30.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 25.0,
+            "x": 206.0,
+            "y": 74.0
+          },
+          "start": {
+            "frame": 158,
+            "pts": {
+              "ticks": 80896,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.32
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 163,
+            "pts": {
+              "ticks": 83456,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.5200000000000005
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.2182251624053877
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.2640327354658825
+            }
+          ],
+          "region": {
+            "frame": 161,
+            "height": 21.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 47.0,
+            "x": 161.0,
+            "y": 126.0
+          },
+          "start": {
+            "frame": 162,
+            "pts": {
+              "ticks": 82944,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 6.48
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 212,
+            "pts": {
+              "ticks": 108544,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.48
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.16732861942731056
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.18228350272113333
+            }
+          ],
+          "region": {
+            "frame": 210,
+            "height": 17.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 46.0,
+            "x": 164.0,
+            "y": 125.0
+          },
+          "start": {
+            "frame": 211,
+            "pts": {
+              "ticks": 108032,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.44
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 225,
+            "pts": {
+              "ticks": 115200,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 9.0
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.2730032553561966
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.20044801888842426
+            }
+          ],
+          "region": {
+            "frame": 223,
+            "height": 14.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 37.0,
+            "x": 133.0,
+            "y": 84.0
+          },
+          "start": {
+            "frame": 224,
+            "pts": {
+              "ticks": 114688,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 8.96
+          },
+          "track_id": null
+        },
+        {
+          "alert": true,
+          "end": {
+            "frame": 242,
+            "pts": {
+              "ticks": 123904,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 9.68
+          },
+          "evidence_frames": [],
+          "kind": "local_disappearance",
+          "metrics": [
+            {
+              "name": "mean_luma_change",
+              "unit": "ratio",
+              "value": 0.20518885448916407
+            },
+            {
+              "name": "best_patch_distance",
+              "unit": "ratio",
+              "value": 0.2006483350179977
+            }
+          ],
+          "region": {
+            "frame": 240,
+            "height": 19.0,
+            "raster_height": 384,
+            "raster_width": 384,
+            "width": 50.0,
+            "x": 164.0,
+            "y": 125.0
+          },
+          "start": {
+            "frame": 241,
+            "pts": {
+              "ticks": 123392,
+              "time_base": {
+                "denominator": 12800,
+                "numerator": 1
+              }
+            },
+            "seconds": 9.64
+          },
+          "track_id": null
+        }
+      ],
+      "settings": [
+        {
+          "name": "analysis_dimension",
+          "unit": "px",
+          "value": 384.0
+        },
+        {
+          "name": "confirmation_frames",
+          "unit": "frames",
+          "value": 2.0
+        },
+        {
+          "name": "search_radius",
+          "unit": "px",
+          "value": 40.0
+        },
+        {
+          "name": "minimum_area_fraction",
+          "unit": "ratio",
+          "value": 0.002
+        },
+        {
+          "name": "maximum_area_fraction",
+          "unit": "ratio",
+          "value": 0.2
+        },
+        {
+          "name": "minimum_luma_change",
+          "unit": "ratio",
+          "value": 0.14
+        },
+        {
+          "name": "maximum_patch_distance",
+          "unit": "ratio",
+          "value": 0.18
+        },
+        {
+          "name": "maximum_scene_change",
+          "unit": "ratio",
+          "value": 0.27
+        },
+        {
+          "name": "maximum_frame_gap",
+          "unit": "s",
+          "value": 0.5
+        }
+      ],
+      "status": "completed",
+      "summary": [
+        {
+          "name": "decoded_frames",
+          "unit": "frames",
+          "value": 249.0
+        },
+        {
+          "name": "usable_pairs",
+          "unit": "pairs",
+          "value": 248.0
+        }
+      ],
+      "tool": "object_removal",
+      "video_stream": 0
+    },
+    {
+      "audio_stream": null,
+      "detail": "",
+      "limitations": [
+        "Targets a previous regular, displaced H.264 GOP.",
+        "Coded P-frame sizes are indirect evidence; periodic content can also produce peaks.",
+        "The false-alarm estimate is conditional on the statistical model."
+      ],
+      "method": "h264_coded_p_frame_size",
+      "method_version": "1",
+      "models": [],
+      "observations": [],
+      "settings": [
+        {
+          "name": "minimum_period",
+          "unit": "frames",
+          "value": 8.0
+        },
+        {
+          "name": "maximum_period",
+          "unit": "frames",
+          "value": 180.0
+        },
+        {
+          "name": "neighborhood",
+          "unit": "frames",
+          "value": 3.0
+        },
+        {
+          "name": "minimum_peaks",
+          "unit": "peaks",
+          "value": 5.0
+        },
+        {
+          "name": "minimum_peak_ratio",
+          "unit": "ratio",
+          "value": 1.1
+        },
+        {
+          "name": "maximum_expected_false_alarms",
+          "unit": "count",
+          "value": 0.05
+        }
+      ],
+      "status": "completed",
+      "summary": [
+        {
+          "name": "usable_p_frames",
+          "unit": "frames",
+          "value": 62.0
+        }
+      ],
+      "tool": "double_compression",
+      "video_stream": 0
+    }
+  ],
+  "library_version": "0.2.1",
+  "schema_version": 1,
+  "source": {
+    "byte_size": 8272278,
+    "duration_seconds": 9.96,
+    "ffmpeg_version": "n8.1.3-39-g660b5aa7db-20261122",
+    "file_name": "avatar-fr.mp4",
+    "format": "mov,mp4,m4a,3gp,3g2,mj2",
+    "sha256": "4837a886e6f16817c41b46659ff00457324f53692339e8816d419564ff11b789",
+    "start_seconds": 0.0,
+    "streams": [
+      {
+        "attached_picture": false,
+        "average_frame_rate": {
+          "denominator": 1,
+          "numerator": 25
+        },
+        "channels": 0,
+        "codec": "h264",
+        "height": 1280,
+        "index": 0,
+        "kind": "video",
+        "profile": "Main",
+        "sample_rate": 0,
+        "time_base": {
+          "denominator": 12800,
+          "numerator": 1
+        },
+        "width": 1280
+      },
+      {
+        "attached_picture": false,
+        "average_frame_rate": {
+          "denominator": 0,
+          "numerator": 0
+        },
+        "channels": 1,
+        "codec": "aac",
+        "height": 0,
+        "index": 1,
+        "kind": "audio",
+        "profile": "LC",
+        "sample_rate": 16000,
+        "time_base": {
+          "denominator": 16000,
+          "numerator": 1
+        },
+        "width": 0
+      }
+    ]
+  }
+}

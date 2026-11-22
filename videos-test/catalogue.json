@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "videos": [
+    {
+      "fichier": "01-generees-par-ia/wan2-1-a.mp4",
+      "origine": "texte-vers-video",
+      "source": "https://huggingface.co/datasets/Tsinghua-AIoT/VideoGenBias-Data/blob/1c17889/data/videos/wan2.1/occupation/en/prompt_01/video_01.mp4",
+      "licence": "CC-BY-4.0",
+      "sha256": "d50d8e793fdeaf6098f7bf44a2a043f2c40f21d751746b292be3656080c12b99",
+      "duree_secondes": 5.0625,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 832,
+          "height": 480,
+          "avg_frame_rate": "16/1"
+        }
+      ],
+      "modele": "Wan2.1"
+    },
+    {
+      "fichier": "01-generees-par-ia/wan2-1-b.mp4",
+      "origine": "texte-vers-video",
+      "source": "https://huggingface.co/datasets/Tsinghua-AIoT/VideoGenBias-Data/blob/1c17889/data/videos/wan2.1/occupation/en/prompt_08/video_01.mp4",
+      "licence": "CC-BY-4.0",
+      "sha256": "902c4d120c89eff7fe05ab28df8efbbfeb874db3668d7e473e942d850c828324",
+      "duree_secondes": 5.0625,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 832,
+          "height": 480,
+          "avg_frame_rate": "16/1"
+        }
+      ],
+      "modele": "Wan2.1"
+    },
+    {
+      "fichier": "01-generees-par-ia/avatar-fr.mp4",
+      "origine": "avatar-anime-par-ia",
+      "source": "https://huggingface.co/datasets/neosapience/TA2.0_animation_dataset/blob/d1e554c/videos/010/clip_10471.mp4",
+      "licence": "Apache-2.0 (image), licences propres aux sources audio",
+      "sha256": "4837a886e6f16817c41b46659ff00457324f53692339e8816d419564ff11b789",
+      "duree_secondes": 9.96,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 1280,
+          "avg_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0"
+        }
+      ],
+      "modele": "LongCat-Video-Avatar"
+    },
+    {
+      "fichier": "02-prises-de-vue/fleurs.mp4",
+      "origine": "camera",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video",
+      "licence": "CC0-1.0",
+      "sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+      "duree_secondes": 5.055,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 960,
+          "height": 540,
+          "avg_frame_rate": "30000/1001"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0"
+        }
+      ]
+    },
+    {
+      "fichier": "02-prises-de-vue/discours-reference.mp4",
+      "origine": "extrait-camera",
+      "source": "https://obamawhitehouse.archives.gov/photos-and-video/video/2016/07/16/weekly-address-coming-together-find-solutions/",
+      "licence": "Domaine public (États-Unis)",
+      "sha256": "3b5750509c759a3d6776788f53971f81972740c41a0551604223e52a203a9f97",
+      "duree_secondes": 10.0,
+      "flux": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 640,
+          "height": 360,
+          "avg_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0"
+        }
+      ],
+      "cas_de_validation": "speech-intact-12"
+    },
+    {
+      "fichier": "03-montages-et-controles/objet-present.mkv",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "eb366f34c9647558df7f214e3ed6c6a3a55e8a6a772d649b1646bac8694e4bd8",
+      "duree_secondes": 0.76,
+      "flux": [
+        {
+          "codec_name": "ffv1",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        }
+      ],
+      "cas_de_validation": "object-motion-control"
+    },
+    {
+      "fichier": "03-montages-et-controles/objet-efface.mkv",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "4ea8dca90e8e85cb86fa47c3cc927de66d4b9036e29b2416bdfd58bf787e1674",
+      "duree_secondes": 0.76,
+      "flux": [
+        {
+          "codec_name": "ffv1",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        }
+      ],
+      "cas_de_validation": "object-disappears"
+    },
+    {
+      "fichier": "03-montages-et-controles/objet-occulte.mkv",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "731bb0a712da686b02d7d429824ea6bbcd7484ee001fa7f997f8845751971550",
+      "duree_secondes": 0.76,
+      "flux": [
+        {
+          "codec_name": "ffv1",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        }
+      ],
+      "cas_de_validation": "object-occlusion-control"
+    },
+    {
+      "fichier": "03-montages-et-controles/coupe-franche.mov",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "17b8d674cdc6d2bf1313a720b3fa5d60b3ac2bf226f58862b5ca924a824fce0f",
+      "duree_secondes": 2.4,
+      "flux": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0"
+        }
+      ],
+      "cas_de_validation": "object-cut-control"
+    },
+    {
+      "fichier": "03-montages-et-controles/visage-temoin.mp4",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "https://scikit-image.org/docs/0.24.x/api/skimage.data.html#skimage.data.astronaut",
+      "licence": "Photos NASA, domaine public (États-Unis)",
+      "sha256": "0e1e153c5199cea183d474612237151f88af78db25da20dd2849664d2389e105",
+      "duree_secondes": 1.0,
+      "flux": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 512,
+          "height": 512,
+          "avg_frame_rate": "5/1",
+          "side_data_list": [
+            {}
+          ]
+        }
+      ],
+      "cas_de_validation": "face-intact"
+    },
+    {
+      "fichier": "03-montages-et-controles/visage-composite.mp4",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "https://scikit-image.org/docs/0.24.x/api/skimage.data.html#skimage.data.astronaut",
+      "licence": "Photos NASA, domaine public (États-Unis)",
+      "sha256": "c97a7483e4c4879d70250e8e1f73d3f4f46d055cf7257d5281d77e4611dbb2b3",
+      "duree_secondes": 1.0,
+      "flux": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 512,
+          "height": 512,
+          "avg_frame_rate": "5/1",
+          "side_data_list": [
+            {}
+          ]
+        }
+      ],
+      "cas_de_validation": "face-composite"
+    },
+    {
+      "fichier": "03-montages-et-controles/h264-simple.mp4",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "24d6f3680bc333a4e3c63a57d3bcfd5ea11ee9bf7e51343321df1a17e993cd0d",
+      "duree_secondes": 17.0,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        }
+      ],
+      "cas_de_validation": "compression-single-20"
+    },
+    {
+      "fichier": "03-montages-et-controles/h264-double.mp4",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "b96e53da54363409a0f855100160294e5dbe8cc03fbd20942f304ee3c799d603",
+      "duree_secondes": 17.0,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        }
+      ],
+      "cas_de_validation": "compression-double-20"
+    },
+    {
+      "fichier": "03-montages-et-controles/h264-remuxe.mkv",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "../validation/generate.cmake",
+      "licence": "MIT",
+      "sha256": "909c6f0e233e49637970982b406351daea9586122bac5abc6678487b0344f0fb",
+      "duree_secondes": 17.0,
+      "flux": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 160,
+          "height": 96,
+          "avg_frame_rate": "25/1"
+        }
+      ],
+      "cas_de_validation": "compression-remux-control"
+    },
+    {
+      "fichier": "03-montages-et-controles/discours-retard-320ms.mp4",
+      "origine": "montage-ou-controle-sans-ia",
+      "source": "https://obamawhitehouse.archives.gov/photos-and-video/video/2016/07/16/weekly-address-coming-together-find-solutions/",
+      "licence": "Domaine public (États-Unis)",
+      "sha256": "8d142845298af1ad6936742bb2d821ea6d3134dc86e782fc428fb2ebe109b0af",
+      "duree_secondes": 10.0,
+      "flux": [
+        {
+          "codec_name": "mpeg4",
+          "codec_type": "video",
+          "width": 640,
+          "height": 360,
+          "avg_frame_rate": "25/1"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "avg_frame_rate": "0/0"
+        }
+      ],
+      "cas_de_validation": "speech-delayed-12"
+    }
+  ]
+}

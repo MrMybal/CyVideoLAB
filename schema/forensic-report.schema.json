@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CyVideoLab forensic report",
+  "type": "object",
+  "required": ["schema_version", "library_version", "source", "detectors"],
+  "anyOf": [
+    {"properties": {"detectors": {"minItems": 1}}},
+    {"required": ["plugins"]}
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "library_version": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["file_name", "byte_size", "sha256", "format", "start_seconds", "duration_seconds", "ffmpeg_version", "streams"],
+      "properties": {
+        "file_name": {"type": "string"},
+        "byte_size": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "format": {"type": "string"},
+        "start_seconds": {"type": ["number", "null"]},
+        "duration_seconds": {"type": ["number", "null"]},
+        "ffmpeg_version": {"type": "string"},
+        "streams": {"type": "array", "items": {"$ref": "#/$defs/stream"}}
+      }
+    },
+    "detectors": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/detector"}},
+    "plugins": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/plugin_detector"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "rational": {
+      "type": "object",
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": {"type": "integer"},
+        "denominator": {"type": "integer"}
+      }
+    },
+    "stream": {
+      "type": "object",
+      "required": ["index", "kind", "codec", "profile", "width", "height", "sample_rate", "channels", "attached_picture", "time_base", "average_frame_rate"],
+      "properties": {
+        "index": {"type": "integer", "minimum": 0},
+        "kind": {"enum": ["video", "audio", "subtitle", "data", "attachment", "other"]},
+        "codec": {"type": "string"},
+        "profile": {"type": ["string", "null"]},
+        "width": {"type": "integer"},
+        "height": {"type": "integer"},
+        "sample_rate": {"type": "integer"},
+        "channels": {"type": "integer"},
+        "attached_picture": {"type": "boolean"},
+        "time_base": {"$ref": "#/$defs/rational"},
+        "average_frame_rate": {"$ref": "#/$defs/rational"}
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["id", "version", "sha256", "license", "license_url", "source"],
+      "properties": {
+        "id": {"type": "string"},
+        "version": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "license": {"type": "string"},
+        "license_url": {"type": "string"},
+        "source": {"type": "string"}
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["name", "value", "unit"],
+      "properties": {
+        "name": {"type": "string"},
+        "value": {"type": ["number", "null"]},
+        "unit": {"type": "string"}
+      }
+    },
+    "moment": {
+      "type": "object",
+      "required": ["frame", "seconds", "pts"],
+      "properties": {
+        "frame": {"type": ["integer", "null"], "minimum": 0},
+        "seconds": {"type": ["number", "null"]},
+        "pts": {
+          "type": ["object", "null"],
+          "required": ["ticks", "time_base"],
+          "properties": {
+            "ticks": {"type": "integer"},
+            "time_base": {"$ref": "#/$defs/rational"}
+          }
+        }
+      }
+    },
+    "region": {
+      "type": ["object", "null"],
+      "required": ["x", "y", "width", "height", "raster_width", "raster_height", "frame"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "width": {"type": "number", "exclusiveMinimum": 0},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "raster_width": {"type": "integer", "minimum": 1},
+        "raster_height": {"type": "integer", "minimum": 1},
+        "frame": {"type": "integer", "minimum": 0}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": ["kind", "alert", "track_id", "start", "end", "region", "metrics", "evidence_frames"],
+      "properties": {
+        "kind": {"type": "string"},
+        "alert": {"type": "boolean"},
+        "track_id": {"type": ["integer", "null"], "minimum": 0},
+        "start": {"$ref": "#/$defs/moment"},
+        "end": {"$ref": "#/$defs/moment"},
+        "region": {"$ref": "#/$defs/region"},
+        "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+        "evidence_frames": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["position", "metric"],
+            "properties": {"position": {"$ref": "#/$defs/moment"}, "metric": {"$ref": "#/$defs/metric"}}
+          }
+        }
+      }
+    },
+    "detector_fields": {
+      "type": "object",
+      "required": ["tool", "status", "method", "method_version", "detail", "video_stream", "audio_stream", "models", "limitations", "settings", "summary", "observations"],
+      "properties": {
+        "tool": {"type": "string"},
+        "status": {"enum": ["completed", "insufficient_data", "unavailable", "failed"]},
+        "method": {"type": "string"},
+        "method_version": {"type": "string"},
+        "detail": {"type": "string"},
+        "video_stream": {"type": ["integer", "null"]},
+        "audio_stream": {"type": ["integer", "null"]},
+        "models": {"type": "array", "items": {"$ref": "#/$defs/model"}},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "settings": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+        "summary": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+        "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}}
+      }
+    },
+    "detector": {
+      "allOf": [
+        {"$ref": "#/$defs/detector_fields"},
+        {"properties": {"tool": {"enum": ["face_swap", "lip_sync", "object_removal", "double_compression"]}}}
+      ]
+    },
+    "plugin_detector": {
+      "allOf": [
+        {"$ref": "#/$defs/detector_fields"},
+        {
+          "required": ["plugin"],
+          "properties": {
+            "tool": {"pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)+$", "maxLength": 128},
+            "plugin": {
+              "type": "object",
+              "required": ["name", "version", "license", "source", "abi_version", "binary_sha256"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "version": {"type": "string", "minLength": 1},
+                "license": {"type": "string", "minLength": 1},
+                "source": {"type": "string", "minLength": 1},
+                "abi_version": {"const": 1},
+                "binary_sha256": {"$ref": "#/$defs/sha256"}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
