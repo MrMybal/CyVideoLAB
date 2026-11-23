@@ -3,8 +3,10 @@
 
 #include "model_manifest.hpp"
 #include <json.hpp>
+#include <picosha2.h>
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <limits>
@@ -21,6 +23,11 @@
 #include <windows.h>
 #elif defined(__unix__) || defined(__APPLE__)
 #include <dlfcn.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <cerrno>
 #endif
 
 namespace cyvideolab {
@@ -71,6 +78,10 @@ public:
 #endif
     }
 
+#if defined(_WIN32)
+    [[nodiscard]] HMODULE native() const noexcept { return handle_; }
+#endif
+
     [[nodiscard]] CyVideoLabPluginEntryV1 entry() const noexcept {
 #if defined(_WIN32)
         const auto symbol = GetProcAddress(handle_, CYVIDEOLAB_PLUGIN_ENTRY_V1);
@@ -89,6 +100,117 @@ private:
     HMODULE handle_{};
 #elif defined(__unix__) || defined(__APPLE__)
     void* handle_{};
+#endif
+};
+
+// Keeps the plugin file open from hashing until its module is mapped, so the reported SHA-256
+// describes the code that runs. Windows denies writes, renames and deletion while the handle is
+// open, then checks that the mapped image is this file. POSIX checks that the path still names the
+// hashed inode and that the inode was not modified meanwhile.
+class PinnedFile {
+public:
+    explicit PinnedFile(const std::filesystem::path& file) : path_(file) {
+#if defined(_WIN32)
+        handle_ = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
+        if (handle_ == INVALID_HANDLE_VALUE) {
+            const auto code = GetLastError();
+            throw Error(ErrorCode::io, code == ERROR_SHARING_VIOLATION
+                ? std::string("Another process has the plugin file open for writing")
+                : "Could not open the plugin file (Windows error " + std::to_string(code) + ")");
+        }
+#elif defined(__unix__) || defined(__APPLE__)
+        descriptor_ = ::open(file.c_str(), O_RDONLY | O_CLOEXEC);
+        if (descriptor_ < 0) {
+            throw Error(ErrorCode::io, "Could not open the plugin file");
+        }
+        if (::fstat(descriptor_, &status_) != 0) {
+            ::close(descriptor_);
+            throw Error(ErrorCode::io, "Could not read the plugin file status");
+        }
+#endif
+    }
+
+    PinnedFile(const PinnedFile&) = delete;
+    PinnedFile& operator=(const PinnedFile&) = delete;
+
+    ~PinnedFile() {
+#if defined(_WIN32)
+        CloseHandle(handle_);
+#elif defined(__unix__) || defined(__APPLE__)
+        ::close(descriptor_);
+#endif
+    }
+
+    [[nodiscard]] std::string sha256(std::stop_token stop) const {
+        picosha2::hash256_one_by_one hash;
+        std::array<unsigned char, 64 * 1024> bytes{};
+        while (true) {
+            check_stop(stop);
+#if defined(_WIN32)
+            DWORD read = 0;
+            if (!ReadFile(handle_, bytes.data(), static_cast<DWORD>(bytes.size()), &read, nullptr)) {
+                throw Error(ErrorCode::io, "Reading the plugin file failed");
+            }
+#elif defined(__unix__) || defined(__APPLE__)
+            const auto read = ::read(descriptor_, bytes.data(), bytes.size());
+            if (read < 0) {
+                if (errno == EINTR) {
+                    continue;
+                }
+                throw Error(ErrorCode::io, "Reading the plugin file failed");
+            }
+#else
+            const std::size_t read = 0;
+#endif
+            if (read == 0) {
+                break;
+            }
+            hash.process(bytes.begin(), bytes.begin() + static_cast<std::ptrdiff_t>(read));
+        }
+        hash.finish();
+        return picosha2::get_hash_hex_string(hash);
+    }
+
+    // Throws unless the module the loader mapped is the hashed file, unchanged.
+    void check_loaded([[maybe_unused]] const NativeModule& module) const {
+#if defined(_WIN32)
+        std::wstring name(32768, L'\0');
+        const auto length = GetModuleFileNameW(module.native(), name.data(), static_cast<DWORD>(name.size()));
+        if (length == 0 || length >= name.size()) {
+            throw Error(ErrorCode::integrity, "Could not identify the loaded plugin module");
+        }
+        name.resize(length);
+        const HANDLE loaded = CreateFileW(name.c_str(), FILE_READ_ATTRIBUTES,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (loaded == INVALID_HANDLE_VALUE) {
+            throw Error(ErrorCode::integrity, "Could not identify the loaded plugin module");
+        }
+        BY_HANDLE_FILE_INFORMATION pinned{}, mapped{};
+        const bool known = GetFileInformationByHandle(handle_, &pinned) && GetFileInformationByHandle(loaded, &mapped);
+        CloseHandle(loaded);
+        if (!known || pinned.dwVolumeSerialNumber != mapped.dwVolumeSerialNumber ||
+            pinned.nFileIndexHigh != mapped.nFileIndexHigh || pinned.nFileIndexLow != mapped.nFileIndexLow) {
+            throw Error(ErrorCode::integrity, "The loaded plugin module is not the verified file");
+        }
+#elif defined(__unix__) || defined(__APPLE__)
+        struct stat named{}, current{};
+        if (::stat(path_.c_str(), &named) != 0 || ::fstat(descriptor_, &current) != 0 ||
+            named.st_dev != status_.st_dev || named.st_ino != status_.st_ino ||
+            current.st_size != status_.st_size || current.st_mtime != status_.st_mtime ||
+            current.st_ctime != status_.st_ctime) {
+            throw Error(ErrorCode::integrity, "The plugin file changed while it was loading");
+        }
+#endif
+    }
+
+private:
+    std::filesystem::path path_;
+#if defined(_WIN32)
+    HANDLE handle_{INVALID_HANDLE_VALUE};
+#elif defined(__unix__) || defined(__APPLE__)
+    int descriptor_{-1};
+    struct stat status_{};
 #endif
 };
 
@@ -346,10 +468,11 @@ AnalysisPlugin AnalysisPlugin::load(const std::filesystem::path& file, std::stop
     if (error || !std::filesystem::is_regular_file(path, error)) {
         throw Error(ErrorCode::io, "Expected an existing native plugin file");
     }
-    const auto size = std::filesystem::file_size(path);
-    const auto modified = std::filesystem::last_write_time(path);
-    const auto digest = sha256_file(path, stop);
+    // The file stays pinned until this function returns, after the module is mapped and checked.
+    const PinnedFile pinned(path);
+    const auto digest = pinned.sha256(stop);
     auto impl = std::make_shared<Impl>(path);
+    pinned.check_loaded(impl->module);
     const auto entry = impl->module.entry();
     if (!entry) {
         throw Error(ErrorCode::unsupported, "Plugin is missing the " CYVIDEOLAB_PLUGIN_ENTRY_V1 " export");
@@ -365,9 +488,6 @@ AnalysisPlugin AnalysisPlugin::load(const std::filesystem::path& file, std::stop
         impl->info = read_manifest(Json::parse(api->manifest_json_utf8, api->manifest_json_utf8 + api->manifest_size), digest);
     } catch (const std::exception& failure) {
         throw Error(ErrorCode::invalid_input, std::string("Invalid plugin manifest: ") + failure.what());
-    }
-    if (std::filesystem::file_size(path) != size || std::filesystem::last_write_time(path) != modified) {
-        throw Error(ErrorCode::integrity, "The plugin file changed while it was loading");
     }
     check_stop(stop);
     impl->analyze = api->analyze;

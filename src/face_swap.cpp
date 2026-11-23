@@ -9,10 +9,41 @@
 
 #include <array>
 #include <cmath>
-#include <fstream>
+#include <istream>
+#include <streambuf>
 #include <map>
 
 namespace cyvideolab {
+namespace {
+
+// A read-only, seekable stream over verified bytes, without copying them.
+class MemoryBuffer final : public std::streambuf {
+public:
+    MemoryBuffer(const std::uint8_t* data, std::size_t size) {
+        auto* begin = const_cast<char*>(reinterpret_cast<const char*>(data));
+        setg(begin, begin, begin + size);
+    }
+
+protected:
+    pos_type seekoff(off_type offset, std::ios_base::seekdir direction, std::ios_base::openmode which) override {
+        if (!(which & std::ios_base::in)) {
+            return pos_type(off_type(-1));
+        }
+        const off_type size = egptr() - eback();
+        const off_type origin = direction == std::ios_base::beg ? 0 : direction == std::ios_base::cur ? gptr() - eback() : size;
+        if ((offset > 0 && origin > size - offset) || origin + offset < 0) {
+            return pos_type(off_type(-1));
+        }
+        setg(eback(), eback() + origin + offset, egptr());
+        return pos_type(origin + offset);
+    }
+
+    pos_type seekpos(pos_type position, std::ios_base::openmode which) override {
+        return seekoff(off_type(position), std::ios_base::beg, which);
+    }
+};
+
+} // namespace
 
 ModelSpec face_swap_model() {
     constexpr auto root = "https://huggingface.co/yermandy/deepfake-detection";
@@ -31,17 +62,19 @@ void visit_face_swap_observations(const std::filesystem::path& file, const Model
         !(options.score_threshold >= 0 && options.score_threshold <= 1) || options.minimum_face_pixels <= 0) {
         throw Error(ErrorCode::invalid_input, "Invalid face-swap analysis parameters");
     }
-    const auto weights = cache.find(face_swap_model(), stop);
+    // TorchScript is code: load the very bytes whose SHA-256 was checked, never the file again.
+    auto weights = cache.load(face_swap_model(), stop);
     if (!weights) {
         throw Error(ErrorCode::unsupported, "Download the face-swap model before starting analysis");
     }
-    std::ifstream stream(*weights, std::ios::binary);
-    if (!stream) {
-        throw Error(ErrorCode::io, "Cannot open cached face-swap weights");
-    }
     try {
         c10::InferenceMode inference;
-        auto detector = torch::jit::load(stream, c10::Device(c10::kCPU));
+        auto detector = [&] {
+            MemoryBuffer buffer(weights->data(), weights->size());
+            std::istream stream(&buffer);
+            return torch::jit::load(stream, c10::Device(c10::kCPU));
+        }();
+        weights.reset();
         detector.eval();
         constexpr int size = 224;
         constexpr std::array means{.48145466F, .45782750F, .40821073F};

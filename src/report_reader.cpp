@@ -32,6 +32,35 @@ std::optional<std::uint64_t> optional_value(const Json& object, const char* key)
     return value.is_null() ? std::nullopt : std::optional(nonnegative(value));
 }
 
+// nlohmann converts floating-point and out-of-range numbers with a plain cast: reject them instead.
+std::int64_t integer(const Json& value) {
+    if (value.is_number_unsigned()) {
+        const auto number = value.get<std::uint64_t>();
+        if (number > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+            throw std::runtime_error("A report integer is out of range");
+        }
+        return static_cast<std::int64_t>(number);
+    }
+    if (!value.is_number_integer()) {
+        throw std::runtime_error("Expected a report integer");
+    }
+    return value.get<std::int64_t>();
+}
+
+int small_integer(const Json& value) {
+    const auto number = integer(value);
+    if (number < std::numeric_limits<int>::min() || number > std::numeric_limits<int>::max()) {
+        throw std::runtime_error("A report integer is out of range");
+    }
+    return static_cast<int>(number);
+}
+
+template<>
+std::optional<int> optional_value(const Json& object, const char* key) {
+    const auto& value = object.at(key);
+    return value.is_null() ? std::nullopt : std::optional(small_integer(value));
+}
+
 const Json& items(const Json& object, const char* key) {
     const auto& value = object.at(key);
     if (!value.is_array()) {
@@ -59,8 +88,11 @@ ReportMoment moment(const Json& value) {
     const auto& pts = value.at("pts");
     if (!pts.is_null()) {
         const auto& base = pts.at("time_base");
-        result.pts = Timestamp{pts.at("ticks").get<std::int64_t>(),
-            {base.at("numerator").get<int>(), base.at("denominator").get<int>()}};
+        const Rational time_base{small_integer(base.at("numerator")), small_integer(base.at("denominator"))};
+        if (time_base.numerator <= 0 || time_base.denominator <= 0) {
+            throw std::runtime_error("Invalid report time base");
+        }
+        result.pts = Timestamp{integer(pts.at("ticks")), time_base};
     }
     return result;
 }
@@ -76,7 +108,7 @@ ReportObservation observation(const Json& value) {
     if (!region.is_null()) {
         const ReportRegion r{region.at("x").get<double>(), region.at("y").get<double>(),
             region.at("width").get<double>(), region.at("height").get<double>(),
-            region.at("raster_width").get<int>(), region.at("raster_height").get<int>(), nonnegative(region.at("frame"))};
+            small_integer(region.at("raster_width")), small_integer(region.at("raster_height")), nonnegative(region.at("frame"))};
         if (!(r.width > 0 && r.height > 0 && r.raster_width > 0 && r.raster_height > 0)) {
             throw std::runtime_error("Invalid report region");
         }
@@ -151,7 +183,7 @@ StreamKind stream_kind(std::string_view name) {
 }
 
 Rational rational(const Json& value) {
-    return {value.at("numerator").get<int>(), value.at("denominator").get<int>()};
+    return {small_integer(value.at("numerator")), small_integer(value.at("denominator"))};
 }
 
 ForensicReportWithPlugins read_report(const Json& root) {
@@ -171,14 +203,15 @@ ForensicReportWithPlugins read_report(const Json& root) {
     report.media.backend_version = source.at("ffmpeg_version").get<std::string>();
     for (const auto& item : items(source, "streams")) {
         StreamInfo stream;
-        stream.index = item.at("index").get<int>();
+        stream.index = small_integer(item.at("index"));
+        if (stream.index < 0) throw std::runtime_error("Invalid report stream index");
         stream.kind = stream_kind(item.at("kind").get<std::string>());
         stream.codec = item.at("codec").get<std::string>();
         stream.profile = optional_value<std::string>(item, "profile");
-        stream.width = item.at("width").get<int>();
-        stream.height = item.at("height").get<int>();
-        stream.sample_rate = item.at("sample_rate").get<int>();
-        stream.channels = item.at("channels").get<int>();
+        stream.width = small_integer(item.at("width"));
+        stream.height = small_integer(item.at("height"));
+        stream.sample_rate = small_integer(item.at("sample_rate"));
+        stream.channels = small_integer(item.at("channels"));
         stream.attached_picture = item.at("attached_picture").get<bool>();
         stream.time_base = rational(item.at("time_base"));
         stream.average_frame_rate = rational(item.at("average_frame_rate"));

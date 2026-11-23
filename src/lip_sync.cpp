@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 #include <map>
 #include <ranges>
 
@@ -106,7 +105,8 @@ LipSyncResult analyze_lip_sync(const std::filesystem::path& file, const ModelCac
         throw Error(ErrorCode::invalid_input, "Invalid lip-sync analysis parameters");
     }
     const auto model = face_landmark_model();
-    const auto weights = cache.find(model, stop);
+    // The network parses the very bytes whose SHA-256 was checked.
+    const auto weights = cache.load(model, stop);
     if (!weights) {
         return {AnalysisStatus::unavailable, {}};
     }
@@ -125,14 +125,9 @@ LipSyncResult analyze_lip_sync(const std::filesystem::path& file, const ModelCac
     if (audio.size() < 2 || range(audio) < .1) {
         return {};
     }
-    std::ifstream stream(*weights, std::ios::binary);
-    std::vector<char> bytes(static_cast<std::size_t>(model.byte_size));
-    if (!stream.read(bytes.data(), static_cast<std::streamsize>(bytes.size()))) {
-        throw Error(ErrorCode::io, "Cannot read cached Face Mesh weights");
-    }
     std::map<std::uint64_t, std::vector<SignalSample>> apertures;
     try {
-        auto network = cv::dnn::readNetFromONNX(bytes.data(), bytes.size());
+        auto network = cv::dnn::readNetFromONNX(reinterpret_cast<const char*>(weights->data()), weights->size());
         visit_faces(file, cache, options.tracking, [&](const VideoFrame& frame, std::span<const TrackedFace> faces) {
             if (!frame.presentation_time) {
                 return true;

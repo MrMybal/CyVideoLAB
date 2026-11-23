@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 
 namespace cyvideolab {
 namespace {
@@ -49,20 +48,16 @@ void visit_faces(const std::filesystem::path& file, const ModelCache& cache,
         throw Error(ErrorCode::invalid_input, "Invalid face-tracking options or visitor");
     }
     const auto model = yunet_model();
-    const auto model_file = cache.find(model, stop);
-    if (!model_file) {
+    // The detector parses the very bytes whose SHA-256 was checked.
+    const auto weights = cache.load(model, stop);
+    if (!weights) {
         throw Error(ErrorCode::unsupported, "Download the verified YuNet model before starting face tracking");
-    }
-    std::ifstream stream(*model_file, std::ios::binary);
-    std::vector<unsigned char> weights(static_cast<std::size_t>(model.byte_size));
-    if (!stream.read(reinterpret_cast<char*>(weights.data()), static_cast<std::streamsize>(weights.size()))) {
-        throw Error(ErrorCode::io, "Reading YuNet model failed");
     }
     std::uint64_t next_track_id = 0;
     std::vector<Track> tracks;
     cv::Size last_size;
     try {
-        const auto detector = cv::FaceDetectorYN::create("onnx", weights, {}, cv::Size(320, 320),
+        const auto detector = cv::FaceDetectorYN::create("onnx", *weights, {}, cv::Size(320, 320),
             options.score_threshold);
         const VideoDecodeOptions decode_options{options.stream_index, PixelFormat::rgb24, options.analysis_dimension};
         visit_video_frames(file, decode_options, [&](const VideoFrame& frame) {

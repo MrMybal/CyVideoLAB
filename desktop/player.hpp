@@ -93,11 +93,20 @@ public:
     [[nodiscard]] std::optional<double> frame_presentation() const noexcept override { return frame_time_; }
     [[nodiscard]] bool has_audio() const noexcept override { return audio_index_.has_value(); }
     [[nodiscard]] const std::string& audio_error() const noexcept { return audio_error_; }
+    [[nodiscard]] std::string frame_details() const override;
+    // 'I', 'P', 'B', '?' for the displayed frame, 0 when none.
+    [[nodiscard]] char frame_type() const noexcept { return frame_time_ ? frame_type_ : 0; }
+    [[nodiscard]] bool frame_key() const noexcept { return frame_key_; }
+    void seek_relative(double seconds);
+    // Writes the displayed decoded frame, at its decoded resolution, as a BMP file.
+    void save_frame(const std::filesystem::path& file) const;
 
 private:
     struct Image {
         double time{};
         int width{}, height{}, stride{};
+        char type{'?'};
+        bool key{};
         std::vector<std::uint8_t> pixels;
     };
 
@@ -131,6 +140,9 @@ private:
     std::optional<int> audio_index_;
     std::optional<double> frame_time_;
     int frame_width_{}, frame_height_{};
+    char frame_type_{'?'};
+    bool frame_key_{};
+    Image last_image_;
     double origin_{}, duration_{}, position_{}, nominal_frame_duration_{.04};
     float volume_{1};
     bool playing_{}, muted_{}, waiting_{}, step_forward_{}, snap_to_frame_{};

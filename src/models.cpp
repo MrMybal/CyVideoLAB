@@ -7,6 +7,7 @@
 #include <atomic>
 #include <chrono>
 #include <fstream>
+#include <limits>
 #include <string_view>
 
 namespace cyvideolab {
@@ -151,6 +152,48 @@ std::optional<std::filesystem::path> ModelCache::find(const ModelSpec& model, st
     const auto digest = detail::validate_model_spec(model);
     const auto target = target_path(directory_, model, digest);
     return matches(target, model.byte_size, digest, stop) ? std::optional(target) : std::nullopt;
+}
+
+std::optional<std::vector<std::uint8_t>> ModelCache::load(const ModelSpec& model, std::stop_token stop) const {
+    check_stop(stop);
+    const auto digest = detail::validate_model_spec(model);
+    const auto target = target_path(directory_, model, digest);
+    std::ifstream input(target, std::ios::binary);
+    if (!input) {
+        std::error_code error;
+        if (!std::filesystem::exists(target, error) && !error) {
+            return std::nullopt;
+        }
+        throw Error(ErrorCode::io, "Cannot open cached model weights");
+    }
+    if (model.byte_size > std::numeric_limits<std::size_t>::max()) {
+        throw Error(ErrorCode::invalid_input, "Model is too large for this platform");
+    }
+    std::vector<std::uint8_t> bytes(static_cast<std::size_t>(model.byte_size));
+    picosha2::hash256_one_by_one hash;
+    std::size_t offset = 0;
+    while (offset < bytes.size()) {
+        check_stop(stop);
+        const auto count = std::min<std::size_t>(bytes.size() - offset, 1024 * 1024);
+        input.read(reinterpret_cast<char*>(bytes.data() + offset), static_cast<std::streamsize>(count));
+        const auto read = static_cast<std::size_t>(input.gcount());
+        hash.process(bytes.begin() + static_cast<std::ptrdiff_t>(offset),
+            bytes.begin() + static_cast<std::ptrdiff_t>(offset + read));
+        offset += read;
+        if (read < count) {
+            break;
+        }
+    }
+    // A shorter or longer file, or other content, is not the declared model.
+    if (offset != bytes.size() || input.peek() != std::char_traits<char>::eof()) {
+        return std::nullopt;
+    }
+    check_stop(stop);
+    hash.finish();
+    if (picosha2::get_hash_hex_string(hash) != digest) {
+        return std::nullopt;
+    }
+    return bytes;
 }
 
 std::filesystem::path ModelCache::download(const ModelSpec& model, const ModelDownload& transport,

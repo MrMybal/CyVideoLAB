@@ -176,6 +176,8 @@ void seek_stream(AVFormatContext& input, const AVStream& stream, double seconds,
     check(status, ErrorCode::decode, "Seeking media stream", stop);
 }
 
+constexpr int max_decode_errors = 64;
+
 template<class Visitor>
 void decode(AVFormatContext& input, AVStream& stream, const Visitor& visitor,
             const std::stop_token& stop) {
@@ -193,13 +195,27 @@ void decode(AVFormatContext& input, AVStream& stream, const Visitor& visitor,
     decoder->pkt_timebase = stream.time_base;
     check(avcodec_open2(decoder.get(), codec, nullptr), ErrorCode::decode, "Opening decoder", stop);
 
+    // A damaged packet must not end the traversal: forensic inputs are often truncated or altered.
+    // The next decoded frame is marked corrupt; a long run of consecutive errors still fails.
+    int errors = 0;
+    bool damaged = false;
+    const auto recoverable = [&](int status) { return status == AVERROR_INVALIDDATA && ++errors <= max_decode_errors; };
     auto drain = [&]() {
         while (true) {
             const int status = avcodec_receive_frame(decoder.get(), frame.get());
             if (status == AVERROR(EAGAIN) || status == AVERROR_EOF) {
                 return true;
             }
+            if (recoverable(status)) {
+                damaged = true;
+                continue;
+            }
             check(status, ErrorCode::decode, "Decoding frame", stop);
+            errors = 0;
+            if (damaged) {
+                damaged = false;
+                frame->flags |= AV_FRAME_FLAG_CORRUPT;
+            }
             if (!visitor(*frame, stream)) {
                 return false;
             }
@@ -211,9 +227,19 @@ void decode(AVFormatContext& input, AVStream& stream, const Visitor& visitor,
         if (status == AVERROR_EOF) {
             break;
         }
+        if (recoverable(status)) {
+            damaged = true;
+            av_packet_unref(packet.get());
+            continue;
+        }
         check(status, ErrorCode::decode, "Reading packet", stop);
         if (packet->stream_index == stream.index) {
-            check(avcodec_send_packet(decoder.get(), packet.get()), ErrorCode::decode, "Submitting packet", stop);
+            const int sent = avcodec_send_packet(decoder.get(), packet.get());
+            if (recoverable(sent)) {
+                damaged = true;
+            } else {
+                check(sent, ErrorCode::decode, "Submitting packet", stop);
+            }
             if (!drain()) {
                 return;
             }
@@ -300,13 +326,19 @@ void visit_packets(const std::filesystem::path& file, const PacketVisitor& visit
     if (!packet) {
         throw std::bad_alloc();
     }
+    int errors = 0;
     while (true) {
         const int status = av_read_frame(input.get(), packet.get());
         if (status == AVERROR_EOF) {
             check(0, ErrorCode::decode, "", stop);
             return;
         }
+        if (status == AVERROR_INVALIDDATA && ++errors <= max_decode_errors) {
+            av_packet_unref(packet.get());
+            continue;
+        }
         check(status, ErrorCode::decode, "Reading packet", stop);
+        errors = 0;
         if (!stream_index || packet->stream_index == *stream_index) {
             const auto time_base = stream_at(*input, packet->stream_index).time_base;
             PacketInfo info{

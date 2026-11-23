@@ -3,11 +3,27 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <memory>
 
 namespace desktop {
 
 namespace fs = std::filesystem;
 namespace lab = cyvideolab;
+
+namespace {
+
+char picture_letter(lab::PictureType type) {
+    switch (type) {
+    case lab::PictureType::i: return 'I';
+    case lab::PictureType::p: return 'P';
+    case lab::PictureType::b: return 'B';
+    case lab::PictureType::other: return 'S';
+    case lab::PictureType::unknown: break;
+    }
+    return '?';
+}
+
+} // namespace
 
 Player::Player(SDL_Renderer* renderer, bool audio_available)
     : renderer_(renderer), audio_available_(audio_available) {}
@@ -115,7 +131,7 @@ void Player::seek(double seconds) {
                     const double time = frame.presentation_time ? frame.presentation_time->seconds() : fallback;
                     fallback = time + interval;
                     Image image{time, frame.width, frame.height, static_cast<int>(frame.stride),
-                        {frame.pixels.begin(), frame.pixels.end()}};
+                        picture_letter(frame.picture_type), frame.key_frame, {frame.pixels.begin(), frame.pixels.end()}};
                     if (!sent_first && time <= target + 1e-10) {
                         preroll = std::move(image);
                         return true;
@@ -150,6 +166,9 @@ void Player::start_audio(double target) {
         try {
             double fallback = target;
             lab::visit_audio_frames_from(file, target, [&](const lab::AudioFrame& frame) {
+                if (frame.channels <= 0 || frame.sample_rate <= 0) {
+                    return !stop.stop_requested();
+                }
                 const double time = frame.pts ? frame.pts->seconds() : fallback;
                 const double duration = static_cast<double>(frame.interleaved_samples.size()) / frame.channels / frame.sample_rate;
                 fallback = time + duration;
@@ -257,7 +276,10 @@ void Player::show(Image image) {
         return;
     }
     frame_time_ = image.time;
+    frame_type_ = image.type;
+    frame_key_ = image.key;
     waiting_ = false;
+    last_image_ = std::move(image);
 }
 
 void Player::tick(double seconds) {
@@ -353,6 +375,38 @@ void Player::mute(bool value) {
         stop_audio();
     } else if (playing_) {
         synchronize_audio();
+    }
+}
+
+void Player::seek_relative(double seconds) {
+    if (video_index_ < 0) {
+        return;
+    }
+    play(false);
+    seek(std::max(0.0, position_ + seconds));
+}
+
+std::string Player::frame_details() const {
+    if (!frame_time_) {
+        return {};
+    }
+    std::string text = cyui::tr("Frame") + " " + std::string(1, frame_type_);
+    if (frame_key_) {
+        text += " · " + cyui::tr("key");
+    }
+    return text;
+}
+
+void Player::save_frame(const fs::path& file) const {
+    if (!frame_time_ || last_image_.pixels.empty()) {
+        throw lab::Error(lab::ErrorCode::invalid_input, "No decoded frame is displayed");
+    }
+    const std::unique_ptr<SDL_Surface, decltype(&SDL_DestroySurface)> surface(SDL_CreateSurfaceFrom(
+        last_image_.width, last_image_.height, SDL_PIXELFORMAT_RGB24,
+        const_cast<std::uint8_t*>(last_image_.pixels.data()), last_image_.stride), SDL_DestroySurface);
+    const auto bytes = file.u8string();
+    if (!surface || !SDL_SaveBMP(surface.get(), reinterpret_cast<const char*>(bytes.c_str()))) {
+        throw lab::Error(lab::ErrorCode::io, SDL_GetError());
     }
 }
 

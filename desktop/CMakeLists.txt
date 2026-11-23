@@ -16,10 +16,10 @@ if(NOT TARGET SDL3::SDL3)
     set(SDL_EXAMPLES OFF)
     add_subdirectory("${CYVIDEOLAB_SDL3_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/sdl" EXCLUDE_FROM_ALL)
 endif()
-add_executable(cyvideolab_desktop main.cpp player.cpp report_view.cpp
+add_executable(cyvideolab_desktop main.cpp app.cpp pages.cpp locale.cpp inspection.cpp player.cpp report_view.cpp
     "${backends}/imgui_impl_sdl3.cpp" "${backends}/imgui_impl_sdlrenderer3.cpp")
 target_include_directories(cyvideolab_desktop PRIVATE "${backends}")
-target_link_libraries(cyvideolab_desktop PRIVATE CyVideoLab::CyUI SDL3::SDL3)
+target_link_libraries(cyvideolab_desktop PRIVATE CyVideoLab::CyUI CyUI::Plots SDL3::SDL3)
 file(RELATIVE_PATH desktop_manual_from_bin "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_PREFIX}/Documentation")
 target_compile_definitions(cyvideolab_desktop PRIVATE CYVIDEOLAB_DESKTOP_MANUAL_DIR="${desktop_manual_from_bin}")
 add_custom_target(cyvideolab_desktop_manual

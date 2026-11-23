@@ -371,6 +371,16 @@ ForensicReportWithPlugins build_forensic_report_with_plugins(const std::filesyst
             detector.detail = error.what();
             detector.observations.clear();
             detector.summary.clear();
+        } catch (const std::exception& error) {
+            // A failure outside the library's own errors (allocation, file system, inference runtime)
+            // must not discard the results of the other detectors.
+            if (stop.stop_requested()) {
+                throw Error(ErrorCode::cancelled, "Forensic report cancelled");
+            }
+            detector.status = AnalysisStatus::failed;
+            detector.detail = error.what();
+            detector.observations.clear();
+            detector.summary.clear();
         }
         report.detectors.push_back(std::move(detector));
     }

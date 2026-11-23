@@ -24,6 +24,8 @@ extern "C" {
 typedef struct CyVideoLabPluginModelV1 {
     const char* id;
     const char* version;
+    /* The host verified this file's size and SHA-256 just before the call. A plugin that reopens it
+       later reads whatever the file holds then: keep the model cache writable only by trusted users. */
     const char* path_utf8;
 } CyVideoLabPluginModelV1;
 

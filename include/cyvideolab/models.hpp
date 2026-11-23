@@ -30,7 +30,13 @@ struct HttpsOptions {
 class ModelCache {
 public:
     explicit ModelCache(std::filesystem::path directory);
+    // Verifies the cached file and returns its path. Prefer load() before parsing weights: another
+    // process could replace the file between this check and a later read.
     [[nodiscard]] std::optional<std::filesystem::path> find(
+        const ModelSpec& model, std::stop_token stop = {}) const;
+    // Reads the cached weights once and checks the size and SHA-256 of that buffer, so the bytes a
+    // caller parses are exactly the verified bytes. Empty when the model is absent or does not match.
+    [[nodiscard]] std::optional<std::vector<std::uint8_t>> load(
         const ModelSpec& model, std::stop_token stop = {}) const;
     [[nodiscard]] std::filesystem::path download(const ModelSpec& model,
         const ModelDownload& transport, std::stop_token stop = {}) const;
