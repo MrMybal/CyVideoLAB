@@ -1,6 +1,8 @@
 #include "player.hpp"
+#include "image_io.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <limits>
 #include <memory>
@@ -131,7 +133,10 @@ void Player::seek(double seconds) {
                     const double time = frame.presentation_time ? frame.presentation_time->seconds() : fallback;
                     fallback = time + interval;
                     Image image{time, frame.width, frame.height, static_cast<int>(frame.stride),
-                        picture_letter(frame.picture_type), frame.key_frame, {frame.pixels.begin(), frame.pixels.end()}};
+                        picture_letter(frame.picture_type), frame.key_frame, {}};
+                    // Spare bytes after the last pixel for the texture upload's row converters.
+                    image.pixels.reserve(frame.pixels.size() + 64);
+                    image.pixels.assign(frame.pixels.begin(), frame.pixels.end());
                     if (!sent_first && time <= target + 1e-10) {
                         preroll = std::move(image);
                         return true;
@@ -401,13 +406,8 @@ void Player::save_frame(const fs::path& file) const {
     if (!frame_time_ || last_image_.pixels.empty()) {
         throw lab::Error(lab::ErrorCode::invalid_input, "No decoded frame is displayed");
     }
-    const std::unique_ptr<SDL_Surface, decltype(&SDL_DestroySurface)> surface(SDL_CreateSurfaceFrom(
-        last_image_.width, last_image_.height, SDL_PIXELFORMAT_RGB24,
-        const_cast<std::uint8_t*>(last_image_.pixels.data()), last_image_.stride), SDL_DestroySurface);
-    const auto bytes = file.u8string();
-    if (!surface || !SDL_SaveBMP(surface.get(), reinterpret_cast<const char*>(bytes.c_str()))) {
-        throw lab::Error(lab::ErrorCode::io, SDL_GetError());
-    }
+    save_rgb_image(last_image_.width, last_image_.height, static_cast<std::size_t>(last_image_.stride),
+        last_image_.pixels.data(), file);
 }
 
 cyui::MediaSnapshot Player::snapshot() const {

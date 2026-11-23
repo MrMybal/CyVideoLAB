@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "name": "cyvideolab-videos-test-fiabilite",
+  "description": "Per-detector labels for every video of videos-test. A detector absent from a video's labels is out of scope for it (unknown encoding history, no audio, or content the detector was not designed for) and is not counted.",
+  "videos": [
+    {
+      "file": "01-generees-par-ia/wan2-1-a.mp4",
+      "labels": {"object_removal": "negative", "org.cyvideolab.synthetic_video": "positive"},
+      "note": "Text-to-video output: no object was removed. Its faces are generated, outside the face-swap classifier's scope."
+    },
+    {
+      "file": "01-generees-par-ia/wan2-1-b.mp4",
+      "labels": {"object_removal": "negative", "org.cyvideolab.synthetic_video": "positive"}
+    },
+    {
+      "file": "01-generees-par-ia/avatar-fr.mp4",
+      "labels": {"object_removal": "negative", "lip_sync": "negative", "org.cyvideolab.synthetic_video": "positive"},
+      "note": "Generated talking avatar whose mouth follows its soundtrack: no removal and no audio delay."
+    },
+    {
+      "file": "02-prises-de-vue/fleurs.mp4",
+      "labels": {"object_removal": "negative", "face_swap": "negative", "lip_sync": "negative", "org.cyvideolab.synthetic_video": "negative"},
+      "note": "Camera footage republished by MDN; its encoding history is unknown, so double compression is not scored."
+    },
+    {
+      "file": "02-prises-de-vue/discours-reference.mp4",
+      "labels": {"object_removal": "negative", "face_swap": "negative", "lip_sync": "negative", "org.cyvideolab.synthetic_video": "negative"}
+    },
+    {"file": "03-montages-et-controles/objet-present.mkv", "labels": {"object_removal": "negative"}},
+    {"file": "03-montages-et-controles/objet-efface.mkv", "labels": {"object_removal": "positive"}},
+    {"file": "03-montages-et-controles/objet-occulte.mkv", "labels": {"object_removal": "negative"}},
+    {"file": "03-montages-et-controles/coupe-franche.mov", "labels": {"object_removal": "negative"}},
+    {"file": "03-montages-et-controles/visage-temoin.mp4", "labels": {"face_swap": "negative", "object_removal": "negative"}},
+    {"file": "03-montages-et-controles/visage-composite.mp4", "labels": {"face_swap": "positive"}},
+    {"file": "03-montages-et-controles/h264-simple.mp4", "labels": {"double_compression": "negative"}},
+    {"file": "03-montages-et-controles/h264-double.mp4", "labels": {"double_compression": "positive"}},
+    {"file": "03-montages-et-controles/h264-remuxe.mkv", "labels": {"double_compression": "negative"}},
+    {
+      "file": "03-montages-et-controles/discours-retard-320ms.mp4",
+      "labels": {"lip_sync": "positive", "object_removal": "negative", "face_swap": "negative"}
+    }
+  ]
+}

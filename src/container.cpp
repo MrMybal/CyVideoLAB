@@ -216,9 +216,15 @@ private:
                 require(payload_size >= 16, "Incomplete ISO media UUID");
                 constexpr std::string_view xmp_uuid("\xBE\x7A\xCF\xCB\x97\xA9\x42\xE8"
                                                     "\x9C\x71\x99\x94\x91\xE3\xAF\xAC", 16);
-                if (reader_.text(payload, 16) == xmp_uuid) {
+                // Content Credentials (C2PA) manifests are stored in this UUID box in ISO media files.
+                constexpr std::string_view c2pa_uuid("\xD8\xFE\xC3\xD6\x1B\x0E\x48\x3C"
+                                                     "\x92\x97\x58\x28\x87\x7E\xC4\x81", 16);
+                const auto identifier = reader_.text(payload, 16);
+                if (identifier == xmp_uuid) {
                     element.name = "uuid (XMP)";
                     set_text(element, payload + 16, payload_size - 16);
+                } else if (identifier == c2pa_uuid) {
+                    element.name = "uuid (C2PA)";
                 }
                 element.payload_offset += 16;
                 *element.payload_size -= 16;

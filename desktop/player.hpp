@@ -98,7 +98,7 @@ public:
     [[nodiscard]] char frame_type() const noexcept { return frame_time_ ? frame_type_ : 0; }
     [[nodiscard]] bool frame_key() const noexcept { return frame_key_; }
     void seek_relative(double seconds);
-    // Writes the displayed decoded frame, at its decoded resolution, as a BMP file.
+    // Writes the displayed decoded frame, at its decoded resolution, as PNG (or BMP for a .bmp name).
     void save_frame(const std::filesystem::path& file) const;
 
 private:

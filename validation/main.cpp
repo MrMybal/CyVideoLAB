@@ -1,4 +1,5 @@
 #include "evaluate.hpp"
+#include "reliability.hpp"
 
 #include <cyvideolab/plugin.hpp>
 
@@ -96,6 +97,23 @@ int run(const std::vector<fs::path>& args) {
         std::cout << summary.at("detectors").dump(2) << '\n';
         return 0;
     }
+    if (args.size() >= 4 && args[0] == "reliability") {
+        std::optional<lab::ModelCache> cache;
+        std::vector<lab::AnalysisPlugin> plugins;
+        for (std::size_t next = 4; next < args.size(); ++next) {
+            if (args[next] == "--plugin" && next + 1 < args.size()) plugins.push_back(lab::AnalysisPlugin::load(args[++next]));
+            else if (!cache) cache.emplace(args[next]);
+            else throw std::runtime_error("Expected [model-cache] [--plugin <file>]...");
+        }
+        const auto summary = val::measure_reliability(args[1], args[3], plugins, cache ? &*cache : nullptr);
+        val::write_file(args[2], summary.dump(2));
+        for (const auto& [tool, data] : summary.at("detectors").items()) {
+            std::cout << tool << ": " << data.at("negative_with_alert") << "/" << data.at("negative_measured")
+                << " clean videos alerted, " << data.at("positive_detected") << "/" << data.at("positive_measured")
+                << " positives detected\n";
+        }
+        return 0;
+    }
     if (args.size() >= 3 && args.size() <= 4 && args[0] == "fetch-plugin-models") {
 #if CYVIDEOLAB_HAS_HTTPS
         const auto plugin = lab::AnalysisPlugin::load(args[1]);
@@ -138,6 +156,7 @@ int run(const std::vector<fs::path>& args) {
     std::cerr << "Usage\n"
         "  cyvideolab_validation report <video> <report.json> [model-cache] [--plugin <file>]... [--plugins-only]\n"
         "  cyvideolab_validation corpus <manifest.json> <output-dir> [model-cache]\n"
+        "  cyvideolab_validation reliability <manifest.json> <summary.json> <work-dir> [model-cache] [--plugin <file>]...\n"
         "  cyvideolab_validation fetch-plugin-models <plugin> <model-cache> [ca-bundle.pem]\n"
         "  cyvideolab_validation fetch-models <model-cache> [ca-bundle.pem]\n";
     return 2;

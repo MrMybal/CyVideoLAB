@@ -4,6 +4,7 @@
 #endif
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 
@@ -210,6 +211,76 @@ void App::no_report_state() {
     }
 }
 
+std::vector<ProvenanceHint> App::provenance_hints() const {
+    std::vector<ProvenanceHint> hints;
+    const auto* media = player_.media_info();
+    if (!media) return hints;
+    const auto lower = [](std::string text) {
+        std::ranges::transform(text, text.begin(), [](char ch) { return static_cast<char>(std::tolower(static_cast<unsigned char>(ch))); });
+        return text;
+    };
+    // Content Credentials.
+    bool c2pa = false;
+    if (const auto& scan = inspection_.container.result(); scan && scan->structure) {
+        for (const auto& element : scan->structure->elements)
+            c2pa = c2pa || element.name == "uuid (C2PA)" || element.name == "jumb" || lower(element.name) == "c2pa";
+    }
+    const auto visit_tags = [&](const auto& action) {
+        for (const auto& tag : media->tags) action(tag);
+        for (const auto& stream : media->streams)
+            for (const auto& tag : stream.tags) action(tag);
+    };
+    visit_tags([&](const lab::Tag& tag) { c2pa = c2pa || lower(tag.key).find("c2pa") != std::string::npos; });
+    if (c2pa) {
+        hints.push_back({tr("Content Credentials (C2PA) present"), tr("The file carries a signed provenance manifest. Check it "
+            "with a C2PA verifier: it can name the generator or the editing software."), cyui::Tone::info});
+    }
+    // Device tags.
+    std::string device;
+    visit_tags([&](const lab::Tag& tag) {
+        const auto key = lower(tag.key);
+        const bool camera = key == "make" || key == "model" || key.ends_with(".make") || key.ends_with(".model") ||
+            key.ends_with(".manufacturer") || key == "manufacturer";
+        if (camera && !tag.value.empty() && device.find(tag.value) == std::string::npos)
+            device += (device.empty() ? "" : " · ") + tag.value;
+    });
+    if (!device.empty()) {
+        hints.push_back({tr("Camera tags") + ": " + device, tr("Device tags support a camera origin, but any tool can write them: "
+            "compare them with the claimed device."), cyui::Tone::success});
+    } else {
+        hints.push_back({tr("No camera make or model tag"), tr("Camera originals usually record the device. Without it, the file "
+            "was written or rewritten by software."), cyui::Tone::neutral});
+    }
+    // Default output formats of video generators.
+    const auto video = std::ranges::find(media->streams, video_stream(), &lab::StreamInfo::index);
+    const auto& packets = inspection_.packets.result();
+    if (video != media->streams.end() && packets) {
+        const auto stream = std::ranges::find(packets->streams, video->index, &StreamPackets::stream);
+        const auto frames = stream != packets->streams.end() ? stream->count : 0;
+        const double fps = video->average_frame_rate.value();
+        struct Preset { const char* name; double fps; std::uint64_t frames; std::array<std::pair<int, int>, 4> sizes; };
+        constexpr std::array<Preset, 3> presets{{
+            {"Wan 2.1 / 2.2", 16, 81, {{{832, 480}, {480, 832}, {1280, 720}, {720, 1280}}}},
+            {"CogVideoX", 8, 49, {{{720, 480}, {480, 720}, {720, 480}, {720, 480}}}},
+            {"HunyuanVideo", 24, 129, {{{1280, 720}, {720, 1280}, {960, 544}, {544, 960}}}},
+        }};
+        for (const auto& preset : presets) {
+            const bool size = std::ranges::any_of(preset.sizes, [&](const auto& item) {
+                return item.first == video->width && item.second == video->height;
+            });
+            if (std::abs(fps - preset.fps) < .01 && frames == preset.frames && size) {
+                char text[160]{};
+                std::snprintf(text, sizeof(text), "%d × %d, %llu %s, %.0f fps", video->width, video->height,
+                    static_cast<unsigned long long>(frames), tr("frames").c_str(), fps);
+                hints.push_back({tr("Format of a known video generator") + ": " + preset.name, std::string(text) + ". " +
+                    tr("This is the default output of the generator. Re-encoding keeps the format, so it is a hint, not a proof."),
+                    cyui::Tone::warning});
+            }
+        }
+    }
+    return hints;
+}
+
 // ---- Start page -------------------------------------------------------------------
 
 void App::page_home() {
@@ -380,6 +451,11 @@ void App::page_overview() {
                 }
                 const auto description = view::detector_description(entry.id);
                 if (!description.empty()) paragraph(description);
+                if (const auto reliability = reliability_text(entry.id); !reliability.empty()) {
+                    ImGui::PushTextWrapPos(0);
+                    cyui::textFaint("%s %s", cyui::icon::info, reliability.c_str());
+                    ImGui::PopTextWrapPos();
+                }
                 if (!entry.detail.empty()) {
                     ImGui::PushTextWrapPos(0);
                     cyui::textColoured(cyui::toneColour(entry.status == lab::AnalysisStatus::failed ? cyui::Tone::error :
@@ -531,6 +607,30 @@ void App::page_overview() {
         cyui::endCard();
         cyui::space(6);
 
+        // Provenance.
+        if (cyui::beginCard("provenance", tr("Provenance").c_str(), 0)) {
+            if (inspection_.container.running() || inspection_.packets.running()) {
+                cyui::spinner("provenance", 5);
+                ImGui::SameLine();
+                cyui::textFaint("%s", tr("Reading container").c_str());
+            } else {
+                for (const auto& hint : provenance_hints()) {
+                    cyui::statusDot(cyui::toneColour(hint.tone));
+                    ImGui::SameLine();
+                    {
+                        cyui::ScopedFont bold(cyui::boldFont());
+                        ImGui::PushTextWrapPos(0);
+                        ImGui::TextUnformatted(hint.title.c_str());
+                        ImGui::PopTextWrapPos();
+                    }
+                    paragraph(hint.detail);
+                    cyui::space(2);
+                }
+            }
+        }
+        cyui::endCard();
+        cyui::space(6);
+
         // Stream integrity.
         if (cyui::beginCard("integrity", tr("Stream integrity").c_str(), 0)) {
             const auto& scan = inspection_.packets.result();
@@ -631,6 +731,26 @@ void App::page_detectors() {
             cyui::space(2);
             cyui::textDim("%s %s · %s %s", tr("Plugin").c_str(), entry.plugin->version.c_str(), tr("Licence").c_str(),
                 entry.plugin->license_spdx.c_str());
+        }
+        if (const auto* measured = reliability(entry.id)) {
+            cyui::space(4);
+            const auto tone = measured->negative_with_alert ? cyui::Tone::warning : cyui::Tone::success;
+            if (cyui::beginCard("reliability", tr("Measured reliability").c_str(), 0, tone)) {
+                if (cyui::beginProperties("reliability-properties", 260)) {
+                    cyui::property(tr("Videos without this manipulation").c_str());
+                    ImGui::Text("%zu", measured->negative_measured);
+                    cyui::property(tr("...of which raised an alert").c_str());
+                    cyui::textColoured(cyui::toneColour(tone), "%zu (%zu %s)", measured->negative_with_alert,
+                        measured->negative_alerts, tr("alerts").c_str());
+                    cyui::property(tr("Known manipulations detected").c_str());
+                    ImGui::Text("%zu / %zu", measured->positive_detected, measured->positive_measured);
+                    cyui::endProperties();
+                }
+                paragraph(reliability_text(entry.id));
+                cyui::textFaint("%s · %zu %s · %s", reliability_corpus_.c_str(), reliability_videos_, tr("videos").c_str(),
+                    reliability_date_.c_str());
+            }
+            cyui::endCard();
         }
         cyui::space(4);
         if (cyui::beginSection(label("Results").c_str(), true)) {

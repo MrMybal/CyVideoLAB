@@ -103,6 +103,7 @@ def main():
         try:
             status = subprocess.run(
                 [str(args.app.resolve()), str(args.video.resolve()), "--fr", "--all-observations",
+                 "--no-plugin-folder", "--profile", str(args.output / "profile"),
                  "--plugin", str(args.plugin.resolve()), "--model-cache", str(args.output / "models"),
                  "--exercise-chat", f"http://127.0.0.1:{server.server_port}", "--capture", str(capture)],
                 env={**os.environ, "SDL_VIDEO_DRIVER": "dummy", "SDL_RENDER_DRIVER": "software"},

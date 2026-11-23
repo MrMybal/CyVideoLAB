@@ -73,6 +73,8 @@ public:
     // Selects the next (direction > 0) or previous listed observation. False at either end.
     bool step_observation(int direction, Playback& playback);
     void clear_selection() noexcept;
+    // Host bookmarks drawn on the scrub bar, in presentation seconds.
+    void set_bookmarks(std::vector<double> presentation_seconds);
 
     // Draw inside an active ImGui window. Zero size fills the available area,
     // except for the separate timeline's height, which follows its tracks.

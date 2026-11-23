@@ -629,6 +629,11 @@ struct ForensicView::Impl {
             const auto colour = chosen ? palette.accent : alert ? palette.warning : cyui::alpha(palette.textFaint, .8f);
             draw->AddRectFilled({x, centre - half}, {x2, centre + half}, colour, cyui::dp(1));
         }
+        for (const auto bookmark : bookmarks_) {
+            const float x = x_of(bookmark - origin_seconds);
+            const float top = centre - cyui::dp(10);
+            draw->AddTriangleFilled({x - cyui::dp(4), top}, {x + cyui::dp(4), top}, {x, top + cyui::dp(6)}, palette.info);
+        }
         const float head = x_of(position);
         draw->AddCircleFilled({head, centre}, cyui::dp(hovered || scrub_ ? 6.f : 5.f), palette.accent);
         if (hovered || scrub_) {
@@ -1131,6 +1136,7 @@ struct ForensicView::Impl {
     }
 
     std::shared_ptr<const ForensicReportWithPlugins> report_;
+    std::vector<double> bookmarks_;
     std::vector<Lane> lanes_;
     std::vector<Marker> markers_;
     std::vector<std::size_t> list_;
@@ -1162,6 +1168,7 @@ std::size_t ForensicView::alert_count() const noexcept { return impl_->alert_tot
 std::size_t ForensicView::observation_count() const noexcept { return impl_->list_.size(); }
 std::string_view ForensicView::error() const noexcept { return impl_->problem_; }
 void ForensicView::clear_selection() noexcept { impl_->clear_selection(); }
+void ForensicView::set_bookmarks(std::vector<double> presentation_seconds) { impl_->bookmarks_ = std::move(presentation_seconds); }
 float ForensicView::timeline_height() const {
     return impl_->tracks_height() + ImGui::GetFrameHeightWithSpacing() + cyui::dp(6);
 }

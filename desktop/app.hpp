@@ -1,5 +1,8 @@
 #pragma once
 
+#include "audio_lab.hpp"
+#include "case_file.hpp"
+#include "frame_lab.hpp"
 #include "inspection.hpp"
 #include "player.hpp"
 #include "report_view.hpp"
@@ -11,6 +14,7 @@
 #include <cyui/modules/Plots.h>
 
 #include <array>
+#include <map>
 #include <chrono>
 #include <memory>
 #include <set>
@@ -26,8 +30,10 @@ void register_locale();
 std::string local_file_url(const std::filesystem::path& file);
 std::string format_bytes(std::uint64_t bytes);
 std::string format_seconds(double seconds);
+// Writes a tightly packed RGB24 image as PNG, or BMP when the extension asks for it.
+void save_png(const RgbImage& image, const std::filesystem::path& file);
 
-enum class Dialog { video, import_report, export_report, cache, certificates, mcp_root, export_frame };
+enum class Dialog { video, import_report, export_report, cache, certificates, mcp_root, export_frame, export_view, export_case };
 struct DialogResult { Dialog type; std::filesystem::path path; std::string error; };
 struct DialogInbox {
     std::mutex mutex;
@@ -36,7 +42,21 @@ struct DialogInbox {
 
 enum class Job { none, opening, importing, analyzing, downloading };
 
-enum class Page { home, overview, review, detectors, metadata, structure, packets, events, report, models, integration };
+enum class Page { home, overview, review, detectors, case_file, frames, audio, metadata, structure, packets, events, report, models,
+    integration };
+
+// A provenance indication drawn from the container, its tags and its format.
+struct ProvenanceHint {
+    std::string title, detail;
+    cyui::Tone tone{cyui::Tone::neutral};
+};
+
+// How a detector behaved on the labelled test corpus (desktop/reliability.json).
+struct Reliability {
+    std::size_t negative_measured{}, negative_with_alert{}, negative_alerts{};
+    double negative_seconds{};
+    std::size_t positive_measured{}, positive_detected{};
+};
 
 struct WorkResult {
     std::filesystem::path video;
@@ -64,7 +84,7 @@ class App {
 public:
     App(SDL_Window* window, SDL_Renderer* renderer, bool audio, std::filesystem::path preferences,
         std::filesystem::path cache, std::filesystem::path certificates, std::filesystem::path executable,
-        std::vector<std::filesystem::path> plugin_paths);
+        std::vector<std::filesystem::path> plugin_paths, bool plugin_folder = true);
     ~App();
 
     void open_video(const std::filesystem::path& file, std::filesystem::path report = {});
@@ -84,6 +104,9 @@ public:
     void exercise_timeline(std::string tool);
     [[nodiscard]] std::optional<ImVec2> test_target() const;
     [[nodiscard]] bool test_seek_complete() const;
+    // Bookmarks the first frame, fills the case and writes the expert report once the case is bound.
+    void exercise_case(std::filesystem::path report);
+    [[nodiscard]] bool case_exercise_finished() const noexcept { return case_exercise_done_; }
 #if CYVIDEOLAB_DESKTOP_CHAT
     void exercise_chat(std::string url, std::string follow_up);
     [[nodiscard]] bool chat_exercise_finished() const;
@@ -115,6 +138,17 @@ private:
     void review_observation(std::string_view tool, std::size_t observation);
     void review_time(double presentation_seconds);
     void copy_text(const std::string& text, const char* what);
+    void load_reliability();
+    void add_bookmark();
+    void bind_case();
+    void log(std::string event);
+    [[nodiscard]] std::string source_sha256() const;
+    [[nodiscard]] const Reliability* reliability(std::string_view tool) const;
+    // One translated sentence about a detector's measured reliability, empty when unmeasured.
+    [[nodiscard]] std::string reliability_text(std::string_view tool) const;
+    [[nodiscard]] std::string expert_report_html() const;
+    [[nodiscard]] std::vector<ProvenanceHint> provenance_hints() const;
+    void write_expert_report(const std::filesystem::path& target, bool open = true);
 
     // ---- Shell (app.cpp) ----
     void menu_bar();
@@ -124,6 +158,7 @@ private:
     void content();
     void shortcuts_modal();
     void about_modal();
+    void bookmark_modal();
 
     // ---- Pages (pages.cpp) ----
     void page_home();
@@ -137,6 +172,9 @@ private:
     void page_report();
     void page_models();
     void page_integration();
+    void page_case();
+    void page_frames();
+    void page_audio();
     void no_video_state();
     void no_report_state();
     [[nodiscard]] std::vector<DetectorView> detectors() const;
@@ -146,6 +184,12 @@ private:
 
     SDL_Window* window_;
     Player player_;
+    FrameLab frame_lab_;
+    AudioLab audio_lab_;
+    CaseStore case_;
+    std::map<std::string, Reliability, std::less<>> reliability_;
+    std::string reliability_corpus_, reliability_date_;
+    std::size_t reliability_videos_{};
     std::filesystem::path preferences_, cache_, certificates_, executable_, mcp_root_;
     std::vector<std::filesystem::path> plugin_paths_;
     std::vector<lab::AnalysisPlugin> plugins_;
@@ -166,6 +210,8 @@ private:
     Page page_{Page::home};
     bool show_shortcuts_{}, show_about_{}, quit_{};
     float top_actions_width_{};
+    std::filesystem::path case_exercise_;
+    bool case_exercise_done_{};
     double initial_seek_{};
     std::optional<Page> initial_page_;
     bool initial_events_{};
@@ -189,6 +235,14 @@ private:
     cyui::PlotState size_plot_, bitrate_plot_;
     bool size_plot_fit_{true}, bitrate_plot_fit_{true};
     std::array<bool, 4> event_kinds_{true, true, true, true};
+    std::optional<std::uint64_t> editing_bookmark_;
+    bool bookmark_modal_{};
+    std::string bookmark_title_, bookmark_note_;
+    int audio_stream_{-1};
+    std::uint64_t frame_layout_{~0ULL};
+    std::vector<cyui::Point> rms_points_;
+    cyui::PlotState rms_plot_;
+    const void* rms_source_{};
 };
 
 } // namespace desktop

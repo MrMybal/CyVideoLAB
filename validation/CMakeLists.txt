@@ -1,4 +1,4 @@
-add_executable(cyvideolab_validation main.cpp evaluate.cpp)
+add_executable(cyvideolab_validation main.cpp evaluate.cpp reliability.cpp)
 target_link_libraries(cyvideolab_validation PRIVATE CyVideoLab::CyVideoLab)
 target_include_directories(cyvideolab_validation PRIVATE "${PROJECT_SOURCE_DIR}/third_party/nlohmann")
 if(MINGW)

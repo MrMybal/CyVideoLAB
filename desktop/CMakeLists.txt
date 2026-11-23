@@ -16,9 +16,11 @@ if(NOT TARGET SDL3::SDL3)
     set(SDL_EXAMPLES OFF)
     add_subdirectory("${CYVIDEOLAB_SDL3_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/sdl" EXCLUDE_FROM_ALL)
 endif()
-add_executable(cyvideolab_desktop main.cpp app.cpp pages.cpp locale.cpp inspection.cpp player.cpp report_view.cpp
+add_executable(cyvideolab_desktop main.cpp app.cpp pages.cpp pages_lab.cpp report_html.cpp locale.cpp inspection.cpp
+    frame_lab.cpp audio_lab.cpp case_file.cpp image_io.cpp player.cpp report_view.cpp
     "${backends}/imgui_impl_sdl3.cpp" "${backends}/imgui_impl_sdlrenderer3.cpp")
-target_include_directories(cyvideolab_desktop PRIVATE "${backends}")
+target_include_directories(cyvideolab_desktop PRIVATE "${backends}" "${PROJECT_SOURCE_DIR}/third_party/nlohmann"
+    "${PROJECT_SOURCE_DIR}/third_party/picosha2")
 target_link_libraries(cyvideolab_desktop PRIVATE CyVideoLab::CyUI CyUI::Plots SDL3::SDL3)
 file(RELATIVE_PATH desktop_manual_from_bin "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_PREFIX}/Documentation")
 target_compile_definitions(cyvideolab_desktop PRIVATE CYVIDEOLAB_DESKTOP_MANUAL_DIR="${desktop_manual_from_bin}")
@@ -27,6 +29,10 @@ add_custom_target(cyvideolab_desktop_manual
         "${PROJECT_SOURCE_DIR}/Documentation" "$<TARGET_FILE_DIR:cyvideolab_desktop>/Documentation"
     VERBATIM)
 add_dependencies(cyvideolab_desktop cyvideolab_desktop_manual)
+# Measured detector reliability on videos-test (cyvideolab_validation reliability), shown in the app.
+add_custom_command(TARGET cyvideolab_desktop POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/reliability.json" "$<TARGET_FILE_DIR:cyvideolab_desktop>/reliability.json")
+install(FILES reliability.json DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop)
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/Documentation/" DESTINATION Documentation COMPONENT Desktop)
 if(CYVIDEOLAB_MCP OR CYVIDEOLAB_CHAT)
     set(cytools_version 0.14.1)

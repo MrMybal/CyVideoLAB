@@ -19,14 +19,15 @@ namespace fs = std::filesystem;
 using namespace std::chrono_literals;
 
 struct Arguments {
-    fs::path video, report, cache, certificates, capture;
+    fs::path video, report, cache, certificates, capture, profile;
     std::vector<fs::path> plugins;
     double position{};
     std::string page;
-    bool french{}, all_observations{}, detect_events{};
+    bool french{}, all_observations{}, detect_events{}, plugin_folder{true};
 #if CYVIDEOLAB_DESKTOP_TESTS
     bool exercise{};
     std::string exercise_tool;
+    fs::path exercise_case;
 #if CYVIDEOLAB_DESKTOP_CHAT
     std::string test_chat_url, test_chat_follow_up;
     fs::path test_chat_output;
@@ -41,6 +42,8 @@ Arguments parse_arguments(int argc, char** argv) {
         if (arg == "--fr") result.french = true;
         else if (arg == "--all-observations") result.all_observations = true;
         else if (arg == "--detect-events") result.detect_events = true;
+        else if (arg == "--no-plugin-folder") result.plugin_folder = false;
+        else if (arg == "--profile" && i + 1 < argc) result.profile = path_from_utf8(argv[++i]);
         else if (arg == "--page" && i + 1 < argc) result.page = argv[++i];
         else if (arg == "--report" && i + 1 < argc) result.report = path_from_utf8(argv[++i]);
         else if (arg == "--model-cache" && i + 1 < argc) result.cache = path_from_utf8(argv[++i]);
@@ -50,6 +53,7 @@ Arguments parse_arguments(int argc, char** argv) {
         else if (arg == "--at" && i + 1 < argc) result.position = std::stod(argv[++i]);
 #if CYVIDEOLAB_DESKTOP_TESTS
         else if (arg == "--exercise-timeline") result.exercise = true;
+        else if (arg == "--exercise-case" && i + 1 < argc) result.exercise_case = path_from_utf8(argv[++i]);
         else if (arg == "--exercise-tool" && i + 1 < argc) { result.exercise = true; result.exercise_tool = argv[++i]; }
 #if CYVIDEOLAB_DESKTOP_CHAT
         else if (arg == "--exercise-chat" && i + 1 < argc) result.test_chat_url = argv[++i];
@@ -109,15 +113,19 @@ int run(const Arguments& args, fs::path executable) {
     imgui.ui = ImGui_ImplSDL3_InitForSDLRenderer(window.get(), renderer.get());
     if (imgui.ui) imgui.render = ImGui_ImplSDLRenderer3_Init(renderer.get());
     if (!imgui.render) throw std::runtime_error("Unable to initialize ImGui SDL rendering");
-    const auto folder = preferences_folder();
+    // --profile keeps preferences, recent files and cases apart, for tests and separate investigations.
+    const auto folder = args.profile.empty() ? preferences_folder() : fs::absolute(args.profile);
+    if (!args.profile.empty()) fs::create_directories(folder);
     const auto cache = args.cache.empty() ? default_model_cache(folder) : args.cache;
     if (const auto* base = SDL_GetBasePath()) executable = path_from_utf8(base) / executable.filename();
-    App app(window.get(), renderer.get(), audio, folder, cache, args.certificates, std::move(executable), args.plugins);
+    App app(window.get(), renderer.get(), audio, folder, cache, args.certificates, std::move(executable), args.plugins,
+        args.plugin_folder);
     if (args.french) cyui::setLocale("fr");
     if (args.all_observations) app.show_all_observations();
     if (!app.set_initial_page(args.page, args.detect_events)) throw std::runtime_error("Unknown page: " + args.page);
 #if CYVIDEOLAB_DESKTOP_TESTS
     if (args.exercise) app.exercise_timeline(args.exercise_tool);
+    if (!args.exercise_case.empty()) app.exercise_case(args.exercise_case);
 #if CYVIDEOLAB_DESKTOP_CHAT
     if (!args.test_chat_url.empty()) app.exercise_chat(args.test_chat_url, args.test_chat_follow_up);
 #endif
@@ -172,6 +180,7 @@ int run(const Arguments& args, fs::path executable) {
         bool failed = app.failed();
 #if CYVIDEOLAB_DESKTOP_TESTS
         if (args.exercise) ready_to_capture = app.test_seek_complete() && frames > 12;
+        if (!args.exercise_case.empty()) ready_to_capture = ready_to_capture && app.case_exercise_finished();
 #if CYVIDEOLAB_DESKTOP_CHAT
         if (!args.test_chat_url.empty()) {
             ready_to_capture = app.chat_exercise_finished() && frames > 12;

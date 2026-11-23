@@ -1,0 +1,196 @@
+{
+  "corpus": "cyvideolab-videos-test-fiabilite",
+  "detectors": {
+    "double_compression": {
+      "cases": [
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/h264-simple.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 1,
+          "file": "03-montages-et-controles/h264-double.mp4",
+          "label": "positive",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/h264-remuxe.mkv",
+          "label": "negative",
+          "status": "completed"
+        }
+      ],
+      "negative_alerts": 0,
+      "negative_measured": 2,
+      "negative_seconds": 34.0,
+      "negative_videos": 2,
+      "negative_with_alert": 0,
+      "positive_detected": 1,
+      "positive_measured": 1,
+      "positive_videos": 1
+    },
+    "face_swap": {
+      "cases": [
+        {
+          "alerts": 0,
+          "file": "02-prises-de-vue/fleurs.mp4",
+          "label": "negative",
+          "status": "not_measured"
+        },
+        {
+          "alerts": 0,
+          "file": "02-prises-de-vue/discours-reference.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/visage-temoin.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 2,
+          "file": "03-montages-et-controles/visage-composite.mp4",
+          "label": "positive",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/discours-retard-320ms.mp4",
+          "label": "negative",
+          "status": "completed"
+        }
+      ],
+      "negative_alerts": 0,
+      "negative_measured": 3,
+      "negative_seconds": 21.0,
+      "negative_videos": 4,
+      "negative_with_alert": 0,
+      "positive_detected": 1,
+      "positive_measured": 1,
+      "positive_videos": 1
+    },
+    "lip_sync": {
+      "cases": [
+        {
+          "alerts": 0,
+          "file": "01-generees-par-ia/avatar-fr.mp4",
+          "label": "negative",
+          "status": "not_measured"
+        },
+        {
+          "alerts": 0,
+          "file": "02-prises-de-vue/fleurs.mp4",
+          "label": "negative",
+          "status": "not_measured"
+        },
+        {
+          "alerts": 0,
+          "file": "02-prises-de-vue/discours-reference.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 4,
+          "file": "03-montages-et-controles/discours-retard-320ms.mp4",
+          "label": "positive",
+          "status": "completed"
+        }
+      ],
+      "negative_alerts": 0,
+      "negative_measured": 1,
+      "negative_seconds": 10.0,
+      "negative_videos": 3,
+      "negative_with_alert": 0,
+      "positive_detected": 1,
+      "positive_measured": 1,
+      "positive_videos": 1
+    },
+    "object_removal": {
+      "cases": [
+        {
+          "alerts": 20,
+          "file": "01-generees-par-ia/wan2-1-a.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 3,
+          "file": "01-generees-par-ia/wan2-1-b.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 8,
+          "file": "01-generees-par-ia/avatar-fr.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "02-prises-de-vue/fleurs.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "02-prises-de-vue/discours-reference.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/objet-present.mkv",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 1,
+          "file": "03-montages-et-controles/objet-efface.mkv",
+          "label": "positive",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/objet-occulte.mkv",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/coupe-franche.mov",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/visage-temoin.mp4",
+          "label": "negative",
+          "status": "completed"
+        },
+        {
+          "alerts": 0,
+          "file": "03-montages-et-controles/discours-retard-320ms.mp4",
+          "label": "negative",
+          "status": "completed"
+        }
+      ],
+      "negative_alerts": 31,
+      "negative_measured": 10,
+      "negative_seconds": 50.059999999999995,
+      "negative_videos": 10,
+      "negative_with_alert": 3,
+      "positive_detected": 1,
+      "positive_measured": 1,
+      "positive_videos": 1
+    }
+  },
+  "generated": "2026-11-23",
+  "library_version": "0.2.1",
+  "schema_version": 1,
+  "videos": 15,
+  "notes": "Measured with cyvideolab_validation reliability on videos-test/manifeste-fiabilite.json and the verified model weights. The experimental plugin org.cyvideolab.synthetic_video is not included: see plugins/synthetic_video/README.md."
+}

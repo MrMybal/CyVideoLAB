@@ -42,7 +42,7 @@ std::string local_file_url(const fs::path& file) {
 std::string format_bytes(std::uint64_t bytes) {
     char buffer[64]{};
     const double value = static_cast<double>(bytes);
-    if (bytes < 1024) std::snprintf(buffer, sizeof(buffer), "%llu %s", static_cast<unsigned long long>(bytes), tr("B").c_str());
+    if (bytes < 1024) std::snprintf(buffer, sizeof(buffer), "%llu %s", static_cast<unsigned long long>(bytes), cyui::locale() == "fr" ? "o" : "B");
     else if (value < 1024.0 * 1024) std::snprintf(buffer, sizeof(buffer), "%.1f KiB", value / 1024);
     else if (value < 1024.0 * 1024 * 1024) std::snprintf(buffer, sizeof(buffer), "%.2f MiB", value / (1024.0 * 1024));
     else std::snprintf(buffer, sizeof(buffer), "%.2f GiB", value / (1024.0 * 1024 * 1024));
@@ -88,10 +88,13 @@ struct PageEntry {
     const char* name;
 };
 
-constexpr std::array<PageEntry, 10> page_entries{{
+constexpr std::array<PageEntry, 13> page_entries{{
     {Page::overview, cyui::icon::home, "Overview"},
     {Page::review, cyui::icon::video, "Review"},
     {Page::detectors, cyui::icon::search, "Detectors"},
+    {Page::case_file, cyui::icon::edit, "Case"},
+    {Page::frames, cyui::icon::photo, "Frame analysis"},
+    {Page::audio, cyui::icon::audio, "Audio"},
     {Page::metadata, cyui::icon::tag, "Metadata"},
     {Page::structure, cyui::icon::list, "Container structure"},
     {Page::packets, cyui::icon::grid, "Packets and GOP"},
@@ -101,13 +104,18 @@ constexpr std::array<PageEntry, 10> page_entries{{
     {Page::integration, cyui::icon::connect, "MCP integration"},
 }};
 
+const PageEntry& entry_for(Page page) {
+    return *std::ranges::find(page_entries, page, &PageEntry::page);
+}
+
 } // namespace
 
 // ---- Construction ---------------------------------------------------------------
 
 App::App(SDL_Window* window, SDL_Renderer* renderer, bool audio, fs::path preferences, fs::path cache, fs::path certificates,
-    fs::path executable, std::vector<fs::path> plugin_paths)
-    : window_(window), player_(renderer, audio), preferences_(std::move(preferences)), cache_(std::move(cache)),
+    fs::path executable, std::vector<fs::path> plugin_paths, bool plugin_folder)
+    : window_(window), player_(renderer, audio), frame_lab_(renderer), audio_lab_(renderer),
+      preferences_(std::move(preferences)), cache_(std::move(cache)),
       certificates_(std::move(certificates)), executable_(std::move(executable)), plugin_paths_(std::move(plugin_paths)) {
     for (const auto& path : plugin_paths_) {
         auto plugin = lab::AnalysisPlugin::load(path);
@@ -116,7 +124,33 @@ App::App(SDL_Window* window, SDL_Renderer* renderer, bool audio, fs::path prefer
         })) throw std::runtime_error("Duplicate plugin ID: " + plugin.info().id);
         plugins_.push_back(plugin);
     }
+    // Plugins installed next to the application load automatically; a broken one is reported, not fatal.
+    std::error_code error;
+    const auto folder = executable_.parent_path() / "plugins";
+    if (plugin_folder && fs::is_directory(folder, error)) {
+        std::vector<fs::path> modules;
+        for (const auto& entry : fs::directory_iterator(folder, error)) {
+            const auto extension = lowercase_extension(entry.path());
+            if (entry.is_regular_file(error) && (extension == ".dll" || extension == ".so" || extension == ".dylib"))
+                modules.push_back(entry.path());
+        }
+        std::ranges::sort(modules);
+        for (const auto& module : modules) {
+            try {
+                auto plugin = lab::AnalysisPlugin::load(module);
+                if (std::ranges::none_of(plugins_, [&](const lab::AnalysisPlugin& previous) {
+                    return previous.info().id == plugin.info().id;
+                })) {
+                    plugins_.push_back(plugin);
+                    plugin_paths_.push_back(module);
+                }
+            } catch (const std::exception& failure) {
+                problem_ = tr("A plugin could not be loaded") + ": " + utf8(module.filename()) + " — " + failure.what();
+            }
+        }
+    }
     load_preferences();
+    load_reliability();
 }
 
 App::~App() {
@@ -178,8 +212,9 @@ bool App::ready() const {
 }
 
 bool App::set_initial_page(std::string_view name, bool detect_events) {
-    constexpr std::array<std::pair<std::string_view, Page>, 10> names{{
+    constexpr std::array<std::pair<std::string_view, Page>, 13> names{{
         {"overview", Page::overview}, {"review", Page::review}, {"detectors", Page::detectors},
+        {"case", Page::case_file}, {"frames", Page::frames}, {"audio", Page::audio},
         {"metadata", Page::metadata}, {"structure", Page::structure}, {"packets", Page::packets},
         {"events", Page::events}, {"report", Page::report}, {"models", Page::models}, {"integration", Page::integration}}};
     initial_events_ = detect_events;
@@ -204,6 +239,7 @@ bool App::test_seek_complete() const {
     return expected && frame && std::abs(player_.snapshot().position + player_.origin() - *expected) < 1e-7 &&
         std::abs(*frame - *expected) < .1;
 }
+void App::exercise_case(fs::path report) { case_exercise_ = std::move(report); }
 #if CYVIDEOLAB_DESKTOP_CHAT
 void App::exercise_chat(std::string url, std::string follow_up) {
     show_chat_ = true;
@@ -223,6 +259,27 @@ void App::tick(double delta) {
     poll_work();
     poll_dialog();
     inspection_.poll();
+    frame_lab_.poll();
+    audio_lab_.poll();
+    bind_case();
+#if CYVIDEOLAB_DESKTOP_TESTS
+    if (!case_exercise_.empty() && !case_exercise_done_ && case_.bound() && player_.frame_presentation() && !busy() &&
+        inspection_.container.result() && inspection_.packets.result()) {
+        add_bookmark();
+        bookmark_modal_ = false;
+        case_.data.bookmarks.back().note = "Exercise observation";
+        case_.data.case_number = "TEST-001";
+        case_.data.examiner = "Exercise";
+        case_.save();
+        write_expert_report(case_exercise_, false);
+        case_exercise_done_ = true;
+    }
+#endif
+    {
+        std::vector<double> bookmarks;
+        for (const auto& bookmark : case_.data.bookmarks) bookmarks.push_back(bookmark.presentation);
+        forensic_.set_bookmarks(std::move(bookmarks));
+    }
     player_.tick(delta);
 #if CYVIDEOLAB_DESKTOP_CHAT
     if (!busy() && !dialog_open_) {
@@ -300,6 +357,16 @@ void App::poll_work() {
             chat_.open_video(player_.file(), *player_.media_info());
 #endif
             inspection_.open(player_.file(), *player_.media_info());
+            frame_lab_.close();
+            audio_lab_.close();
+            audio_stream_ = -1;
+            rms_source_ = nullptr;
+            case_.open(preferences_);
+            {
+                std::error_code size_error;
+                const auto size = std::filesystem::file_size(player_.file(), size_error);
+                log(tr("Video opened") + ": " + utf8(fs::absolute(player_.file())) + " (" + std::to_string(size) + " " + tr("bytes") + ")");
+            }
             set_report({});
             selected_element_.reset();
             selected_packet_.reset();
@@ -317,9 +384,11 @@ void App::poll_work() {
             set_report(std::move(result->report));
             if (completed == Job::importing) {
                 cyui::notify(tr("Report matched to video").c_str(), cyui::Tone::success);
+                log(tr("JSON report imported and matched by SHA-256"));
             } else if (completed == Job::analyzing) {
                 const auto alerts = forensic_.alert_count();
                 const auto text = tr("Analysis complete") + " · " + std::to_string(alerts) + " " + tr("alerts");
+                log(text + " (CyVideoLab " + document_->report->base.library_version + ")");
                 cyui::notify(text.c_str(), alerts ? cyui::Tone::warning : cyui::Tone::success);
                 if (from_user) page_ = Page::overview;
             }
@@ -393,7 +462,8 @@ void App::dialog(Dialog action) {
     static constexpr SDL_DialogFileFilter videos[]{{"MP4 / MOV / MKV / WebM", "mp4;m4v;mov;mkv;webm"}};
     static constexpr SDL_DialogFileFilter json[]{{"JSON", "json"}};
     static constexpr SDL_DialogFileFilter certificates[]{{"PEM / CRT", "pem;crt"}};
-    static constexpr SDL_DialogFileFilter images[]{{"BMP", "bmp"}};
+    static constexpr SDL_DialogFileFilter images[]{{"PNG", "png"}, {"BMP", "bmp"}};
+    static constexpr SDL_DialogFileFilter html[]{{"HTML", "html;htm"}};
     auto* request = new DialogRequest{inbox_, action};
     dialog_open_ = true;
     switch (action) {
@@ -407,7 +477,11 @@ void App::dialog(Dialog action) {
         SDL_ShowSaveFileDialog(dialog_callback, request, window_, json, 1, nullptr);
         break;
     case Dialog::export_frame:
-        SDL_ShowSaveFileDialog(dialog_callback, request, window_, images, 1, nullptr);
+    case Dialog::export_view:
+        SDL_ShowSaveFileDialog(dialog_callback, request, window_, images, 2, nullptr);
+        break;
+    case Dialog::export_case:
+        SDL_ShowSaveFileDialog(dialog_callback, request, window_, html, 1, nullptr);
         break;
     case Dialog::cache:
     case Dialog::mcp_root:
@@ -440,13 +514,29 @@ void App::poll_dialog() {
             if (document_) {
                 export_report(result->path, player_.file(), *document_);
                 cyui::notify(tr("Report saved").c_str(), cyui::Tone::success);
+                log(tr("JSON report saved") + ": " + utf8(result->path));
             }
             break;
         case Dialog::export_frame: {
             auto target = result->path;
-            if (!target.has_extension()) target += ".bmp";
+            if (!target.has_extension()) target += ".png";
             player_.save_frame(target);
             cyui::notify(tr("Frame exported").c_str(), cyui::Tone::success);
+            log(tr("Frame exported") + " (" + lab::format_timecode(player_.snapshot().position) + "): " + utf8(target));
+            break;
+        }
+        case Dialog::export_view: {
+            auto target = result->path;
+            if (!target.has_extension()) target += ".png";
+            save_png(frame_lab_.rendered(), target);
+            cyui::notify(tr("View exported").c_str(), cyui::Tone::success);
+            log(tr("Frame analysis view exported") + ": " + utf8(target));
+            break;
+        }
+        case Dialog::export_case: {
+            auto target = result->path;
+            if (!target.has_extension()) target += ".html";
+            write_expert_report(target);
             break;
         }
         case Dialog::cache: cache_ = result->path; break;
@@ -551,6 +641,7 @@ void App::shortcuts() {
         else player_.step(1);
     }
     if (ImGui::IsKeyPressed(ImGuiKey_Home, false)) player_.seek(0);
+    if (ImGui::IsKeyPressed(ImGuiKey_B, false)) add_bookmark();
     if (ImGui::IsKeyPressed(ImGuiKey_N, false)) {
         go(Page::review);
         forensic_.step_observation(1, player_);
@@ -571,6 +662,7 @@ void App::draw() {
     sidebar();
     content();
     shortcuts_modal();
+    bookmark_modal();
     about_modal();
 }
 
@@ -595,6 +687,7 @@ void App::menu_bar() {
         if (ImGui::MenuItem(label("Save report...").c_str(), "Ctrl+S", false, idle && document_)) dialog(Dialog::export_report);
         if (ImGui::MenuItem(label("Export displayed frame...").c_str(), "Ctrl+E", false,
             idle && player_.frame_presentation().has_value())) dialog(Dialog::export_frame);
+        if (ImGui::MenuItem(label("Export expert report...").c_str(), nullptr, false, idle && video)) dialog(Dialog::export_case);
         ImGui::Separator();
         if (ImGui::MenuItem(label("Quit").c_str(), "Alt+F4")) quit_ = true;
         ImGui::EndMenu();
@@ -614,6 +707,7 @@ void App::menu_bar() {
             go(Page::packets);
         }
         ImGui::Separator();
+        if (ImGui::MenuItem(label("Add bookmark").c_str(), "B", false, player_.frame_presentation().has_value())) add_bookmark();
         if (ImGui::MenuItem(label("Next observation").c_str(), "N", false, video && forensic_.observation_count())) {
             go(Page::review);
             forensic_.step_observation(1, player_);
@@ -740,6 +834,11 @@ void App::top_bar() {
                 if (cyui::iconButton(cyui::icon::camera, tr("Export the displayed frame (Ctrl+E)").c_str()))
                     dialog(Dialog::export_frame);
             }
+            ImGui::SameLine();
+            {
+                cyui::ScopedDisabled disabled(!player_.frame_presentation());
+                if (cyui::iconButton(cyui::icon::flag, tr("Bookmark this frame (B)").c_str())) add_bookmark();
+            }
         }
 #if CYVIDEOLAB_DESKTOP_CHAT
         ImGui::SameLine();
@@ -812,24 +911,29 @@ void App::sidebar() {
         cyui::sidebarGroup(tr("CASE").c_str());
         if (cyui::sidebarItem(cyui::icon::home, tr(video ? "Overview" : "Start page").c_str(), page_ == Page::overview || page_ == Page::home))
             go(Page::overview);
-        item(page_entries[1], document_ && forensic_.alert_count() ? std::to_string(forensic_.alert_count()) : std::string{});
-        item(page_entries[2]);
+        item(entry_for(Page::review), document_ && forensic_.alert_count() ? std::to_string(forensic_.alert_count()) : std::string{});
+        item(entry_for(Page::detectors));
+        item(entry_for(Page::case_file), case_.data.bookmarks.empty() ? std::string{} : std::to_string(case_.data.bookmarks.size()));
+        cyui::sidebarGroup(tr("EXAMINATION").c_str());
+        item(entry_for(Page::frames));
+        item(entry_for(Page::audio));
+        item(entry_for(Page::events), inspection_.events.result() ? std::to_string(inspection_.events.result()->events.size()) : std::string{});
         cyui::sidebarGroup(tr("INSPECTION").c_str());
-        item(page_entries[3]);
-        item(page_entries[4]);
-        item(page_entries[5]);
-        item(page_entries[6], inspection_.events.result() ? std::to_string(inspection_.events.result()->events.size()) : std::string{});
+        item(entry_for(Page::metadata));
+        item(entry_for(Page::structure));
+        item(entry_for(Page::packets));
         {
             const cyui::ScopedDisabled disabled(!document_);
-            if (cyui::sidebarItem(page_entries[7].icon, tr(page_entries[7].name).c_str(), page_ == Page::report)) go(Page::report);
+            const auto& report = entry_for(Page::report);
+            if (cyui::sidebarItem(report.icon, tr(report.name).c_str(), page_ == Page::report)) go(Page::report);
         }
         cyui::sidebarGroup(tr("TOOLS").c_str());
 #if CYVIDEOLAB_DESKTOP_CHAT
         if (cyui::sidebarItem(cyui::icon::people, tr("AI assistant").c_str(), show_chat_)) show_chat_ = !show_chat_;
 #endif
-        item(page_entries[8]);
+        item(entry_for(Page::models));
 #if CYVIDEOLAB_DESKTOP_MCP
-        item(page_entries[9]);
+        item(entry_for(Page::integration));
 #endif
     }
     cyui::endSidebar();
@@ -871,6 +975,9 @@ void App::content() {
             case Page::report: page_report(); break;
             case Page::models: page_models(); break;
             case Page::integration: page_integration(); break;
+            case Page::case_file: page_case(); break;
+            case Page::frames: page_frames(); break;
+            case Page::audio: page_audio(); break;
             case Page::review: break;
             }
         }
@@ -887,11 +994,11 @@ void App::content() {
 
 void App::shortcuts_modal() {
     if (!cyui::beginModal((tr("Keyboard shortcuts") + "###shortcuts").c_str(), &show_shortcuts_, 520)) return;
-    constexpr std::array<std::pair<const char*, const char*>, 17> rows{{
+    constexpr std::array<std::pair<const char*, const char*>, 18> rows{{
         {"Ctrl+O", "Open a video"}, {"Ctrl+I", "Open a saved JSON report"}, {"Ctrl+S", "Save the JSON report"},
         {"Ctrl+E", "Export the displayed frame"}, {"Ctrl+R", "Run the analysis"}, {"Esc", "Cancel the operation"},
         {"Space", "Play or pause"}, {"Left / Right", "Previous or next frame"}, {"Shift+Left / Right", "One second back or forward"},
-        {"Home", "Back to start"}, {"N / P", "Next or previous observation"}, {"Ctrl+1 … 9", "Switch page"},
+        {"Home", "Back to start"}, {"N / P", "Next or previous observation"}, {"B", "Add bookmark"}, {"Ctrl+1 … 9", "Switch page"},
         {"Ctrl+L", "Show or hide the AI assistant"}, {"F1", "User manual"},
         {"Wheel (timeline)", "Zoom the timeline"}, {"Middle drag (timeline)", "Pan the timeline"},
         {"Ctrl+F", "Filter the current list"}}};
