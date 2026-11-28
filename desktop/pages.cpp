@@ -185,13 +185,17 @@ std::vector<lab::ModelSpec> App::known_models() const {
 }
 
 bool App::model_present(const lab::ModelSpec& model) const {
-    auto digest = model.sha256;
-    std::ranges::transform(digest, digest.begin(), [](char ch) {
-        return ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch + 'a' - 'A') : ch;
+    const auto* weight = hub_weight(model);
+    return weight && (weight->legacy || (weight->resolution && weight->resolution->ready()));
+}
+
+const HubWeight* App::hub_weight(const lab::ModelSpec& model) const {
+    const auto& catalog = hub_catalog_.result();
+    if (!catalog) return nullptr;
+    const auto found = std::ranges::find_if(catalog->weights, [&](const HubWeight& weight) {
+        return weight.id == model.id && weight.version == model.version && weight.sha256 == model.sha256;
     });
-    std::error_code error;
-    const auto size = fs::file_size(cache_ / model.id / model.version / (digest + ".weights"), error);
-    return !error && size == model.byte_size;
+    return found == catalog->weights.end() ? nullptr : &*found;
 }
 
 void App::no_video_state() {
@@ -340,7 +344,7 @@ void App::page_home() {
                 ImGui::SameLine();
                 ImGui::PushTextWrapPos(0);
                 cyui::textDim("%s", tr(present == models.size() ? "All model weights are installed." :
-                    "Some detectors need weights to download once.").c_str());
+                    "Open Models to check the shared weights.").c_str());
                 ImGui::PopTextWrapPos();
                 if (cyui::button(label("Manage models").c_str())) page_ = Page::models;
             }
@@ -1584,27 +1588,63 @@ void App::page_report() {
 // ---- Models --------------------------------------------------------------------------
 
 void App::page_models() {
-    page_header(tr("Models").c_str(), tr("The face detectors use published model weights. They are downloaded once over HTTPS, "
-        "checked against their size and SHA-256, then used offline.").c_str());
-    if (cyui::beginCard("cache", tr("Model cache").c_str(), 0)) {
+    using cymodelhub::Availability;
+    page_header(tr("Models").c_str(), tr("Find shared weights in CyModelHub and install the models required by your detectors.").c_str());
+    if (cyui::beginCard("hub-catalogue", "CyModelHub", 0)) {
+        {
+            cyui::ScopedDisabled disabled(hub_catalog_.running() || job_ == Job::downloading);
+            ImGui::SetNextItemWidth(cyui::dp(280));
+            if (ImGui::InputTextWithHint("##hub-query", tr("Find a shared model").c_str(), hub_search_.data(),
+                    hub_search_.size(), ImGuiInputTextFlags_EnterReturnsTrue)) refresh_model_hub();
+            ImGui::SameLine();
+            if (cyui::ghostButton(label("Refresh catalogue").c_str())) refresh_model_hub();
+        }
+        if (hub_catalog_.running()) {
+            cyui::textDim("%s", tr("Checking the CyModelHub catalogue…").c_str());
+        } else if (!hub_catalog_.error().empty()) {
+            cyui::callout(cyui::Tone::error, hub_catalog_.error().c_str());
+        } else if (const auto& catalog = hub_catalog_.result(); catalog) {
+            if (!catalog->error.empty()) {
+                if (catalog->error_code == "ServiceUnavailable")
+                    cyui::callout(cyui::Tone::error, tr("The CyModelHub service is unavailable.").c_str());
+                else
+                    cyui::callout(cyui::Tone::error, catalog->error.c_str());
+                if (catalog->error_code == "ServiceUnavailable" || catalog->error_code == "UnknownOperation") {
+                    if (cyui::linkText(tr("Download the CyModelHub installer").c_str()))
+                        SDL_OpenURL("https://github.com/MrMybal/CyModelHub/releases/latest");
+                    cyui::textDim("%s", tr("You can set CYMODELHUB_SERVICE to the service executable.").c_str());
+                }
+            } else if (catalog->models.empty()) {
+                cyui::textDim("%s", tr("No shared models match this search.").c_str());
+            } else {
+                cyui::textDim("%zu / %zu", catalog->models.size(), catalog->total);
+                if (ImGui::BeginChild("shared-model-results", {0, cyui::dp(156)})) {
+                    for (const auto& model : catalog->models) {
+                        ImGui::PushID(model.id.c_str());
+                        {
+                            cyui::ScopedDisabled disabled(model.missing || !model.path.is_absolute());
+                            if (ImGui::Selectable(model.name.c_str())) {
+                                const auto folder = model.folder ? model.path : model.path.parent_path();
+                                if (!SDL_OpenURL(local_file_url(folder).c_str())) problem_ = SDL_GetError();
+                            }
+                        }
+                        cyui::tooltip(utf8(model.path).c_str());
+                        ImGui::PopID();
+                    }
+                }
+                ImGui::EndChild();
+            }
+        }
+    }
+    cyui::endCard();
+    cyui::space(6);
+    if (cyui::beginCard("cache", tr("Legacy model cache").c_str(), 0)) {
         cyui::textMono("%s", utf8(cache_).c_str());
-        cyui::ScopedDisabled disabled(busy() || dialog_open_);
+        cyui::ScopedDisabled disabled(busy() || dialog_open_ || hub_catalog_.running());
         if (cyui::iconTextButton(cyui::icon::folder, label("Change folder").c_str())) dialog(Dialog::cache);
         ImGui::SameLine();
-        if (cyui::ghostButton(label("Open folder").c_str())) {
-            std::error_code error;
-            fs::create_directories(cache_, error);
+        if (cyui::ghostButton(label("Open folder").c_str()))
             if (!SDL_OpenURL(local_file_url(cache_).c_str())) problem_ = SDL_GetError();
-        }
-#if CYVIDEOLAB_HAS_HTTPS
-        ImGui::SameLine();
-        if (cyui::ghostButton(label("Select CA bundle").c_str())) dialog(Dialog::certificates);
-        cyui::helpMarker(tr("Optional certificate bundle for HTTPS downloads behind a corporate proxy.").c_str());
-        if (!certificates_.empty()) {
-            ImGui::SameLine();
-            cyui::textFaint("%s", utf8(certificates_.filename()).c_str());
-        }
-#endif
     }
     cyui::endCard();
     cyui::space(6);
@@ -1614,9 +1654,6 @@ void App::page_models() {
             cyui::icon::download);
         return;
     }
-#if !CYVIDEOLAB_HAS_HTTPS
-    cyui::callout(cyui::Tone::warning, tr("Model downloads require HTTPS in this build.").c_str());
-#endif
     if (ImGui::BeginTable("model-table", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingStretchProp)) {
         for (const auto* column : {"Model", "Used by", "Size", "Licence", "State", ""}) ImGui::TableSetupColumn(tr(column).c_str());
         ImGui::TableHeadersRow();
@@ -1640,23 +1677,42 @@ void App::page_models() {
             if (cyui::linkText(model.license_spdx.c_str())) SDL_OpenURL(model.license_url.c_str());
             cyui::tooltip(model.license_url.c_str());
             ImGui::TableNextColumn();
-            const bool present = model_present(model);
-            cyui::badge(tr(present ? "Installed" : "Missing").c_str(), present ? cyui::Tone::success : cyui::Tone::warning);
-            ImGui::TableNextColumn();
-#if CYVIDEOLAB_HAS_HTTPS
-            {
-                cyui::ScopedDisabled disabled(busy() || dialog_open_);
-                if (cyui::iconTextButton(cyui::icon::download, label(present ? "Verify" : "Download").c_str(),
-                    present ? cyui::Variant::ghost : cyui::Variant::primary)) download_model(model);
-                cyui::tooltip(tr(present ? "Check the SHA-256 of the installed weights" : "Download and check the weights").c_str());
+            const auto* weight = hub_weight(model);
+            const auto* shared = weight && weight->resolution ? &*weight->resolution : nullptr;
+            const auto status = shared ? shared->status : Availability::absent;
+            const char* state = "Unchecked";
+            if (shared) {
+                switch (status) {
+                case Availability::ready: state = "Shared and verified"; break;
+                case Availability::absent: state = "Absent from CyModelHub"; break;
+                case Availability::installing: state = "Installation in progress"; break;
+                case Availability::incomplete: state = "Incomplete model"; break;
+                case Availability::invalid: state = "Invalid model"; break;
+                case Availability::unverified: state = "Model to verify"; break;
+                case Availability::incompatible: state = "Incompatible model"; break;
+                case Availability::ambiguous: state = "Several matching models"; break;
+                }
             }
-#endif
+            const bool ready = shared && shared->ready();
+            cyui::badge(tr(state).c_str(), ready ? cyui::Tone::success : cyui::Tone::warning);
+            if (ready) cyui::tooltip(utf8(shared->entry.empty() ? shared->path : shared->entry).c_str());
+            else if (shared && !shared->reasons.empty()) cyui::tooltip(shared->reasons.front().c_str());
+            if (!ready && weight && weight->legacy) cyui::textFaint("%s", tr("Legacy model cache").c_str());
+            ImGui::TableNextColumn();
+            if (shared && status != Availability::invalid && status != Availability::ambiguous &&
+                status != Availability::incompatible) {
+                cyui::ScopedDisabled disabled(busy() || dialog_open_);
+                const char* action = ready || status == Availability::unverified ? "Verify" :
+                    status == Availability::installing ? "Wait for installation" : "Install via CyModelHub";
+                if (cyui::iconTextButton(cyui::icon::download, label(action).c_str(),
+                    ready ? cyui::Variant::ghost : cyui::Variant::primary)) download_model(model);
+            }
             ImGui::PopID();
         }
         ImGui::EndTable();
     }
     cyui::space(4);
-    cyui::textFaint("%s", tr("The state checks the file size; the SHA-256 is verified on download and before each analysis.").c_str());
+    cyui::textFaint("%s", tr("CyVideoLab checks the size and SHA-256 of the weights before loading them.").c_str());
 }
 
 // ---- MCP integration ------------------------------------------------------------------
@@ -1670,7 +1726,7 @@ void App::page_integration() {
     if (cyui::beginProperties("mcp-properties", 150)) {
         cyui::property(tr("Media folder").c_str(), tr("The MCP client can only read files inside this folder.").c_str());
         cyui::textMono("%s", utf8(root).c_str());
-        cyui::property(tr("Model cache").c_str());
+        cyui::property(tr("Legacy model cache").c_str());
         cyui::textMono("%s", utf8(cache_).c_str());
         cyui::property(tr("Plugins").c_str());
         ImGui::Text("%zu", plugin_paths_.size());

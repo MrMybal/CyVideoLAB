@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cyvideolab",
+    "name": "CyVideoLab",
+    "publisher": "CyberAlien",
+    "description": {
+      "en": "Video forensics and media inspection",
+      "fr": "Analyse forensique et inspection vidéo"
+    },
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyVideoLAB"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "bin/cyvideolab_desktop.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "bin/cyvideolab_desktop"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": "{programs}/CyVideoLab",
+    "allow_custom_dir": true
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": [
+      "UserData"
+    ]
+  },
+  "paths": {
+    "config": "{appdata}/CyberAlien/CyVideoLab",
+    "data": "{appdata}/CyberAlien/CyVideoLab/cases",
+    "cache": "{appdata}/CyberAlien/CyVideoLab/models"
+  },
+  "files": {
+    "mutable": [
+      "bin/plugins/**"
+    ]
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/bin/cyvideolab_desktop.exe",
+        "when": {
+          "option": "platform",
+          "equals": "win"
+        }
+      },
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/bin/cyvideolab_desktop",
+        "when": {
+          "option": "platform",
+          "equals": "linux"
+        }
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "graceful"
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "confirm_startup": true
+  },
+  "options": [
+    {
+      "id": "platform",
+      "type": "string",
+      "label": {
+        "en": "Platform",
+        "fr": "Plateforme"
+      },
+      "default": "{os}",
+      "modifiable": false
+    }
+  ],
+  "signing": {
+    "mode": "github"
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cyvideolab",
+      "maintainer": "CyberAlien <9800352+MrMybal@users.noreply.github.com>",
+      "section": "science",
+      "depends": "libc6 (>= 2.39), libstdc++6 (>= 13), libgcc-s1, libcurl4t64, libssl3t64, libx11-6, libxext6, libxcursor1, libxi6, libxfixes3, libxrandr2, libxss1, libxkbcommon0, libasound2t64, libpulse0, libwayland-client0, libwayland-cursor0, libwayland-egl1, libegl1, libgl1, libgbm1, libdrm2, libudev1, zlib1g"
+    }
+  }
+}

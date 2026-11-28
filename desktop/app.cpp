@@ -112,11 +112,12 @@ const PageEntry& entry_for(Page page) {
 
 // ---- Construction ---------------------------------------------------------------
 
-App::App(SDL_Window* window, SDL_Renderer* renderer, bool audio, fs::path preferences, fs::path cache, fs::path certificates,
-    fs::path executable, std::vector<fs::path> plugin_paths, bool plugin_folder)
+App::App(SDL_Window* window, SDL_Renderer* renderer, bool audio, fs::path preferences, fs::path cases, fs::path cache,
+    fs::path executable, InstallerLocation installer, std::vector<fs::path> plugin_paths, bool plugin_folder)
     : window_(window), player_(renderer, audio), frame_lab_(renderer), audio_lab_(renderer),
-      preferences_(std::move(preferences)), cache_(std::move(cache)),
-      certificates_(std::move(certificates)), executable_(std::move(executable)), plugin_paths_(std::move(plugin_paths)) {
+      preferences_(std::move(preferences)), cases_(std::move(cases)), cache_(std::move(cache)),
+      executable_(std::move(executable)), installer_(std::move(installer)),
+      plugin_paths_(std::move(plugin_paths)) {
     for (const auto& path : plugin_paths_) {
         auto plugin = lab::AnalysisPlugin::load(path);
         if (std::ranges::any_of(plugins_, [&](const lab::AnalysisPlugin& previous) {
@@ -151,11 +152,74 @@ App::App(SDL_Window* window, SDL_Renderer* renderer, bool audio, fs::path prefer
     }
     load_preferences();
     load_reliability();
+    if (installer_.needs_confirmation()) installer_.run(Installer::Action::startup);
 }
 
 App::~App() {
     worker_.request_stop();
     if (worker_.joinable()) worker_.join();
+}
+
+void App::poll_installer() {
+    using Action = Installer::Action;
+    if (!installer_.managed()) return;
+    if (const auto result = installer_.poll()) {
+        if (!result->error.empty()) {
+            SDL_Log("CyInstaller: %s", result->error.c_str());
+            if (result->action != Action::automatic_check) {
+                const auto message = tr("CyInstaller could not complete the request") + " — " + result->error;
+                cyui::notify(message.c_str(), cyui::Tone::error);
+            }
+        } else if (result->action == Action::startup) {
+            if (result->code == 103) {
+                installer_auto_done_ = true;
+                if (installer_.show_window(true, std::string(cyui::locale()))) {
+                    request_close();
+                    return;
+                }
+                cyui::notify(tr("CyInstaller could not open its window").c_str(), cyui::Tone::error);
+            } else if (result->code == 0 && result->status == "pending") {
+                installer_confirm_pending_ = true;
+            }
+        } else if (result->action == Action::automatic_check || result->action == Action::manual_check) {
+            if (result->code == 100 || result->code == 102) {
+                if (result->action == Action::manual_check) {
+                    if (!installer_.show_window(false, std::string(cyui::locale())))
+                        cyui::notify(tr("CyInstaller could not open its window").c_str(), cyui::Tone::error);
+                } else {
+                    const auto message = tr("Update available") + " — " + result->version;
+                    cyui::notify(message.c_str(), cyui::Tone::neutral);
+                }
+            } else if (result->action == Action::manual_check) {
+                const char* message = result->offline ? "Update source is offline. CyInstaller used its cache." :
+                    result->status == "up_to_date" ? "CyVideoLab is up to date" : "No update is offered by CyInstaller";
+                cyui::notify(tr(message).c_str(), cyui::Tone::neutral);
+            }
+        }
+    }
+    if (installer_.busy() || !ready() || failed()) return;
+    if (std::exchange(installer_confirm_pending_, false)) {
+        installer_.run(Action::confirm);
+    } else if (!std::exchange(installer_auto_done_, true)) {
+        installer_.run(Action::automatic_check);
+    }
+}
+
+void App::request_close() {
+    if (installer_.managed()) {
+        const char* reason = nullptr;
+        if (busy() || dialog_open_ || bookmark_modal_) reason = "Finish or cancel the current operation before closing.";
+        else if (report_unsaved_) reason = "Save the analysis report before closing.";
+        else if (case_.bound()) {
+            case_.save();
+            if (!case_.error().empty()) reason = "The case could not be saved. CyVideoLab is still open.";
+        }
+        if (reason) {
+            cyui::notify(tr(reason).c_str(), cyui::Tone::warning);
+            return;
+        }
+    }
+    quit_ = true;
 }
 
 void App::load_preferences() {
@@ -208,7 +272,9 @@ void App::dropped(const fs::path& file) {
 }
 
 bool App::ready() const {
-    return !busy() && !dialog_open_ && !inspection_.busy() && (player_.file().empty() || player_.frame_presentation());
+    return !busy() && !dialog_open_ && !inspection_.busy() &&
+        (page_ != Page::models || !hub_catalog_.running()) &&
+        (player_.file().empty() || player_.frame_presentation());
 }
 
 bool App::set_initial_page(std::string_view name, bool detect_events) {
@@ -258,6 +324,8 @@ void App::tick(double delta) {
 #endif
     poll_work();
     poll_dialog();
+    hub_catalog_.poll();
+    if (page_ == Page::models && !hub_catalog_.result() && hub_catalog_.error().empty()) refresh_model_hub();
     inspection_.poll();
     frame_lab_.poll();
     audio_lab_.poll();
@@ -328,6 +396,7 @@ void App::poll_work() {
     if (!result) return;
     if (worker_.joinable()) worker_.join();
     const auto completed = std::exchange(job_, Job::none);
+    if (completed == Job::downloading) refresh_model_hub();
     const bool from_user = std::exchange(user_analysis_, false);
 #if CYVIDEOLAB_DESKTOP_CHAT
     auto request = completed == Job::analyzing ? std::exchange(chat_request_, {}) : nullptr;
@@ -361,7 +430,7 @@ void App::poll_work() {
             audio_lab_.close();
             audio_stream_ = -1;
             rms_source_ = nullptr;
-            case_.open(preferences_);
+            case_.open(cases_);
             {
                 std::error_code size_error;
                 const auto size = std::filesystem::file_size(player_.file(), size_error);
@@ -386,6 +455,7 @@ void App::poll_work() {
                 cyui::notify(tr("Report matched to video").c_str(), cyui::Tone::success);
                 log(tr("JSON report imported and matched by SHA-256"));
             } else if (completed == Job::analyzing) {
+                report_unsaved_ = true;
                 const auto alerts = forensic_.alert_count();
                 const auto text = tr("Analysis complete") + " · " + std::to_string(alerts) + " " + tr("alerts");
                 log(text + " (CyVideoLab " + document_->report->base.library_version + ")");
@@ -426,7 +496,7 @@ void App::analyze(bool from_user) {
     user_analysis_ = from_user;
     start(Job::analyzing, [file = player_.file(), cache = cache_, track = player_.video_index(),
         plugins = plugins_](std::stop_token stop) {
-        const lab::ModelCache model_cache(cache);
+        const auto model_cache = model_cache_with_hub(cache);
         lab::ReportOptions options;
 #if CYVIDEOLAB_HAS_FACE_SWAP
         options.face_swap.tracking.stream_index = track;
@@ -447,21 +517,24 @@ void App::analyze(bool from_user) {
     });
 }
 
-#if CYVIDEOLAB_HAS_HTTPS
 void App::download_model(lab::ModelSpec model) {
-    start(Job::downloading, [folder = cache_, certificates = certificates_, model = std::move(model)](std::stop_token stop) {
-        const lab::ModelCache cache(folder);
-        (void)cache.download(model, lab::https_transport({certificates}), stop);
+    start(Job::downloading, [model = std::move(model)](std::stop_token stop) {
+        cymodelhub::Client hub;
+        install_model_weight(hub, model, stop);
         return WorkResult{};
     });
 }
-#endif
+
+void App::refresh_model_hub() {
+    if (hub_catalog_.running()) return;
+    hub_catalog_.start([cache = cache_, models = known_models(), search = std::string(hub_search_.data())]
+        (std::stop_token stop, std::atomic<float>&) { return read_model_hub(cache, models, search, stop); });
+}
 
 void App::dialog(Dialog action) {
     if (busy() || dialog_open_) return;
     static constexpr SDL_DialogFileFilter videos[]{{"MP4 / MOV / MKV / WebM", "mp4;m4v;mov;mkv;webm"}};
     static constexpr SDL_DialogFileFilter json[]{{"JSON", "json"}};
-    static constexpr SDL_DialogFileFilter certificates[]{{"PEM / CRT", "pem;crt"}};
     static constexpr SDL_DialogFileFilter images[]{{"PNG", "png"}, {"BMP", "bmp"}};
     static constexpr SDL_DialogFileFilter html[]{{"HTML", "html;htm"}};
     auto* request = new DialogRequest{inbox_, action};
@@ -487,9 +560,6 @@ void App::dialog(Dialog action) {
     case Dialog::mcp_root:
         SDL_ShowOpenFolderDialog(dialog_callback, request, window_, nullptr, false);
         break;
-    case Dialog::certificates:
-        SDL_ShowOpenFileDialog(dialog_callback, request, window_, certificates, 1, nullptr, false);
-        break;
     }
 }
 
@@ -513,6 +583,7 @@ void App::poll_dialog() {
         case Dialog::export_report:
             if (document_) {
                 export_report(result->path, player_.file(), *document_);
+                report_unsaved_ = false;
                 cyui::notify(tr("Report saved").c_str(), cyui::Tone::success);
                 log(tr("JSON report saved") + ": " + utf8(result->path));
             }
@@ -539,8 +610,10 @@ void App::poll_dialog() {
             write_expert_report(target);
             break;
         }
-        case Dialog::cache: cache_ = result->path; break;
-        case Dialog::certificates: certificates_ = result->path; break;
+        case Dialog::cache:
+            cache_ = result->path;
+            refresh_model_hub();
+            break;
         case Dialog::mcp_root: mcp_root_ = result->path; break;
         }
     } catch (const std::exception& error) {
@@ -550,6 +623,7 @@ void App::poll_dialog() {
 
 void App::set_report(std::optional<ReportDocument> report) {
     document_ = std::move(report);
+    report_unsaved_ = false;
     forensic_.set_report(document_ ? document_->report : nullptr);
 #if CYVIDEOLAB_DESKTOP_CHAT
     chat_.set_report(document_ ? document_->report : nullptr);
@@ -589,8 +663,22 @@ void App::open_help(const char* page) {
             auto url = local_file_url(manual);
             url += cyui::locale() == "fr" ? "#/fr/" : "#/en/";
             if (page) url += page;
-            else if (page_ == Page::models) url += "detectors/models";
-            else url += player_.file().empty() ? "overview" : "reports/timeline";
+            else {
+                switch (page_) {
+                case Page::models: url += "detectors/models"; break;
+                case Page::detectors: url += "detectors/signals"; break;
+                case Page::integration: url += "assistant/mcp"; break;
+                case Page::case_file: url += "examination/case"; break;
+                case Page::frames: url += "examination/frames"; break;
+                case Page::audio: url += "examination/audio"; break;
+                case Page::metadata:
+                case Page::structure:
+                case Page::packets:
+                case Page::events: url += "examination/inspection"; break;
+                case Page::report: url += "reports/json"; break;
+                default: url += player_.file().empty() ? "overview" : "reports/timeline"; break;
+                }
+            }
             if (SDL_OpenURL(url.c_str())) return;
         }
     } catch (const fs::filesystem_error&) {
@@ -689,7 +777,10 @@ void App::menu_bar() {
             idle && player_.frame_presentation().has_value())) dialog(Dialog::export_frame);
         if (ImGui::MenuItem(label("Export expert report...").c_str(), nullptr, false, idle && video)) dialog(Dialog::export_case);
         ImGui::Separator();
-        if (ImGui::MenuItem(label("Quit").c_str(), "Alt+F4")) quit_ = true;
+        if (ImGui::MenuItem(label("Quit").c_str(), "Alt+F4")) {
+            if (installer_.window_open()) request_close();
+            else quit_ = true;
+        }
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu(label("Analysis").c_str())) {
@@ -744,6 +835,17 @@ void App::menu_bar() {
         if (ImGui::MenuItem(label("User manual").c_str(), "F1")) open_help();
         if (ImGui::MenuItem(label("Reading the detectors").c_str())) open_help("detectors");
         if (ImGui::MenuItem(label("Keyboard shortcuts").c_str())) show_shortcuts_ = true;
+#if defined(_WIN32) || defined(__linux__)
+        if (ImGui::MenuItem(label("Check for updates...").c_str(), nullptr, false, !installer_.busy())) {
+            if (installer_.managed()) {
+                installer_auto_done_ = true;
+                installer_.run(Installer::Action::manual_check);
+            } else {
+                cyui::notify(tr("Install or repair CyVideoLab with its CyInstaller setup to receive updates.").c_str(),
+                    cyui::Tone::neutral);
+            }
+        }
+#endif
         ImGui::Separator();
         if (ImGui::MenuItem(label("About CyVideoLab").c_str())) show_about_ = true;
         ImGui::EndMenu();
@@ -901,7 +1003,7 @@ void App::status_bar() {
 
 void App::sidebar() {
     if (cyui::beginSidebar("##nav", 212)) {
-        cyui::sidebarHeader("CYVIDEOLAB", "0.2.1");
+        cyui::sidebarHeader("CYVIDEOLAB", CYVIDEOLAB_VERSION);
         const bool video = !player_.file().empty();
         const auto item = [&](const PageEntry& entry, const std::string& badge = {}) {
             const cyui::ScopedDisabled disabled(!video && entry.page != Page::models && entry.page != Page::integration);
@@ -1021,7 +1123,7 @@ void App::shortcuts_modal() {
 
 void App::about_modal() {
     if (!cyui::beginModal((tr("About CyVideoLab") + "###about").c_str(), &show_about_, 520)) return;
-    cyui::heading("CyVideoLab 0.2.1", 2);
+    cyui::heading("CyVideoLab " CYVIDEOLAB_VERSION, 2);
     ImGui::PushTextWrapPos(0);
     cyui::textDim("%s", tr("Forensic video analysis: container inspection, packet and GOP structure, temporal events "
         "and detectors for face-swap, lip-sync, object removal and H.264 recompression.").c_str());

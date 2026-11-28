@@ -1,6 +1,6 @@
 {
   "name": "CyVideoLab",
-  "version": "0.2.1",
+  "version": "0.2.3",
   "defaultLocale": "en",
   "locales": [
     {
@@ -17,6 +17,7 @@
   "assets": "assets",
   "out": "../Documentation",
   "modules": [
-    "image"
+    "image",
+    "graph"
   ]
 }

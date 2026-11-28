@@ -2,6 +2,7 @@
   <tr>
     <td width="300" align="left" valign="top">
       <a href="Documentation/Documentation.html#/en/overview">Manual</a><br>
+      <a href="Documentation/Documentation.html#/en/quickstart">First analysis</a><br>
       <a href="https://github.com/MrMybal/CyVideoLAB">Repository</a><br><br>
       <sub>README</sub><br>
       <a href="README.md">English</a> · <a href="README.fr.md">Français</a>
@@ -9,7 +10,7 @@
     <td width="400" align="center" valign="middle"></td>
     <td width="300" align="right" valign="top">
       <p><sub>Application license</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.2.1</strong></a><br><strong>Source build</strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.2.3</strong></a><br><strong>Windows / Linux x64</strong></p>
     </td>
   </tr>
 </table>
@@ -18,7 +19,7 @@
 
 CyVideoLab is a C++20 video forensics library with an embeddable CyUI view and a standalone SDL3 application. It helps analysts and developers locate and review evidence in MP4, MOV and MKV files.
 
-Version **0.2.1** is available as a source build. See the [version notes](VERSION.md) for the available features and current limits.
+Version **0.2.3** includes the library and desktop application. See the [version notes](VERSION.md) for the available features and current limits.
 
 ![CyVideoLab showing an object-removal marker at 00:00.400](Documentation/DocData/assets/timeline-en.png)
 
@@ -34,15 +35,32 @@ The four report detectors cover face-swap, lip-sync, object removal and indicati
 
 ## Installation
 
-Build from source with CMake 3.23+, a C++20 compiler and FFmpeg 7+ development libraries. OpenCV 4.8+ enables motion and face analysis, libcurl 7.85+ provides HTTPS, and LibTorch 2.5+ enables the optional classifier. The standalone build has been exercised on Windows x64. See the [offline manual](Documentation/Documentation.html#/en/build/desktop) for dependency and packaging details.
+The release packages target Windows x64 and Linux x64, with a CyInstaller setup and a portable archive for each platform. Download published packages from [Releases](https://github.com/MrMybal/CyVideoLAB/releases). Keep the complete extracted portable folder together; detector weights and Ollama models are installed separately.
 
-In the desktop **Models** panel, download the weights you want to use. They are verified against the pinned size and SHA-256. Ollama and its chat model are installed separately.
+In a `*-portable.zip` package, start `bin/cyvideolab_desktop.exe` on Windows or `bin/cyvideolab_desktop` on Linux. Preferences, cases and the model cache stay under that copy's `UserData/` folder. Keep `_cyinstall/` and `CyInstallerUpdate` (`.exe` on Windows) with it to preserve local updates after moving the folder. Linux packages target Ubuntu 24.04 x64 or a compatible system with glibc 2.39+, X11, libcurl/OpenSSL and the usual desktop libraries.
+
+Build from source with CMake 3.23+, a C++20 compiler and FFmpeg 7+ development libraries. OpenCV 4.8+ enables motion and face analysis, libcurl 7.85+ provides HTTPS, and LibTorch 2.5+ enables the optional classifier. The standalone app has been tested on Windows and Ubuntu x64. See the [offline manual](Documentation/Documentation.html#/en/build/desktop) for dependency and packaging details.
+
+Install [CyModelHub](https://github.com/MrMybal/CyModelHub/releases/latest), then open **Models** to search shared weights or install those required by the detectors. CyVideoLab uses the shared paths read-only and checks the pinned size and SHA-256 before loading. Set `CYMODELHUB_SERVICE` for a custom service location. Ollama manages its chat model separately.
+
+The CyInstaller setup installs the Windows x64 app for the current user. To move from a portable copy, run setup into an empty folder. Preferences and investigation cases stay in `%APPDATA%\CyberAlien\CyVideoLab`. In the installed app, choose **Help → Check for updates…**. Save any open analysis report before accepting an update. If the engine or registration is missing, repair the installation using your trusted setup.
 
 | Detector model | Approximate size | License | Use |
 | --- | --- | --- | --- |
 | YuNet | 233 kB | [MIT](https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE) | Face tracking |
 | Face Mesh V2 | 4.9 MB | [Apache 2.0](https://huggingface.co/naklitechie/face-landmarks-onnx/blob/575c33816c840c5b156398adb485e4f8d138adc2/LICENSE) | Lip-sync |
 | CLIP | 607 MB | [MIT](https://huggingface.co/yermandy/deepfake-detection/blob/9a6857ec642deb57373c5437be803a199468b8c6/README.md) | Face-swap |
+
+## Downloads and updates
+
+The [release repository](https://github.com/MrMybal/CyVideoLAB/releases/tag/v0.2.3) remains private: the initial download needs an authorized GitHub account. Offline installers and portables work without a GitHub login after download. Integrated update checks and downloads need assets readable without authentication; they remain unavailable while the repository is private. No token is bundled.
+
+| Platform | Installation | Portable |
+| --- | --- | --- |
+| Windows x64 | [EXE](https://github.com/MrMybal/CyVideoLAB/releases/download/v0.2.3/CyVideoLab-0.2.3-win-x64-setup.exe) | [ZIP](https://github.com/MrMybal/CyVideoLAB/releases/download/v0.2.3/CyVideoLab-0.2.3-win-x64-portable.zip) |
+| Linux x64 | [RUN](https://github.com/MrMybal/CyVideoLAB/releases/download/v0.2.3/CyVideoLab-0.2.3-linux-x64-setup.run) · [DEB](https://github.com/MrMybal/CyVideoLAB/releases/download/v0.2.3/CyVideoLab-0.2.3-linux-x64.deb) | [ZIP](https://github.com/MrMybal/CyVideoLAB/releases/download/v0.2.3/CyVideoLab-0.2.3-linux-x64-portable.zip) |
+
+This release explicitly uses CyInstaller's GitHub mode: the configured repository, HTTPS and SHA-256 hashes. It produces no cryptographic release signature. Installations that already adopted Ed25519 or a root authority reject an ordinary update to this mode. For an earlier locally prepared 0.2.2 copy, back up data; extract a new portable into a separate folder and transfer only `UserData`, or uninstall while keeping data and install the 0.2.3 setup into an empty folder. Do not copy `_cyinstall` or edit recorded trust manually. See [troubleshooting](Documentation/Documentation.html#/en/troubleshooting/updates).
 
 ## Build from source
 
@@ -63,17 +81,18 @@ target_link_libraries(my_application PRIVATE CyVideoLab::CyVideoLab)
 <details>
 <summary>Build the Windows desktop application with chat and MCP</summary>
 
-Use an x64 developer terminal, CMake 3.24+, Ninja, SDL3 3.4+ and sibling checkouts of CyUI, CyMCPSDK and CyToolsCore. Use the pinned revisions in [component sources](LICENCES/SOURCES.txt). Set `CYVIDEOLAB_SDL3_SOURCE_DIR` if you build SDL3 from source.
+Use an x64 developer terminal, CMake 3.24+, Ninja, SDL3 3.4+ and local checkouts of CyUI, CyMCPSDK and CyToolsCore. Use the pinned revisions in [component sources](LICENCES/SOURCES.txt). Set `$cyui` to a clean CyUI 1.3.0 checkout at that revision. Build the chat SDK and the app with that same checkout. Set `CYVIDEOLAB_SDL3_SOURCE_DIR` to build SDL3 from source and `CYVIDEOLAB_MODELHUB_SOURCE_DIR` if the CyModelHub client sources are outside the neighboring repository. CMake uses the pinned GitHub revision when local sources are unavailable.
 
 ```powershell
 $prefix = "$PWD/build/cytools-prefix"
-cmake -S ../CyMCPSDK -B build/cytools-transport -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$prefix" -DCYMCP_BUILD_CHAT_UI=ON -DCYMCP_BUILD_CHAT_APP=OFF -DCYMCP_BUILD_LOCAL=OFF -DCYMCP_BUILD_TESTS=OFF -DCYMCP_BUILD_EXAMPLES=OFF "-DCYMCP_CYUI_SOURCE_DIR=$PWD/../CyImgui_Interface"
+$cyui = "$PWD/../CyUI"
+cmake -S ../CyMCPSDK -B build/cytools-transport -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$prefix" -DCYMCP_BUILD_CHAT_UI=ON -DCYMCP_BUILD_CHAT_APP=OFF -DCYMCP_BUILD_LOCAL=OFF -DCYMCP_BUILD_TESTS=OFF -DCYMCP_BUILD_EXAMPLES=OFF "-DCYMCP_CYUI_SOURCE_DIR=$cyui"
 cmake --build build/cytools-transport
 cmake --install build/cytools-transport
 cmake -S ../CyToolsCore/Native -B build/cytools-native -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$prefix" "-DCMAKE_PREFIX_PATH=$prefix" -DCYTOOLS_CYMCP_REVISION=e562c731a146d599e3404718ea8414bb5b96b66d
 cmake --build build/cytools-native
 cmake --install build/cytools-native
-cmake -S . -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DCYVIDEOLAB_DESKTOP=ON -DCYVIDEOLAB_FACE_SWAP=ON "-DCYVIDEOLAB_CYUI_SOURCE_DIR=$PWD/../CyImgui_Interface" "-DCMAKE_PREFIX_PATH=$prefix"
+cmake -S . -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DCYVIDEOLAB_DESKTOP=ON -DCYVIDEOLAB_FACE_SWAP=ON "-DCYVIDEOLAB_CYUI_SOURCE_DIR=$cyui" "-DCMAKE_PREFIX_PATH=$prefix"
 cmake --build build/desktop
 ctest --test-dir build/desktop --output-on-failure
 cmake --install build/desktop --component Desktop --prefix build/standalone
@@ -82,9 +101,47 @@ cmake --install build/desktop --component Desktop --prefix build/standalone
 
 For a portable Windows folder, configure `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` and `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` with the runtime DLL folders and their notices. The target machine needs the matching Visual C++ runtime. The `Desktop` installation includes `Documentation/Documentation.html`, also available from **Help** or F1.
 
+Use the matching executables from the CyInstaller 0.1.0 release pinned in [.cyinstaller/engine.json](.cyinstaller/engine.json). Verify the archive SHA-256 before extracting or running the engine. The manifest explicitly selects `signing.mode: github`; no key or signing command is needed.
+
+```powershell
+$engine = 'C:/tools/CyInstaller/cyinstall.exe'
+./scripts/package-cyinstaller.ps1 -BuildDirectory build/desktop -Engine $engine `
+  -VisualCppRuntimeDirectory 'C:/tools/VisualCppRuntime/x64/Microsoft.VC143.CRT' `
+  -EngineLicense 'C:/tools/CyInstaller/LICENSE' -OutputDirectory build/releases/0.2.3/windows-ready
+```
+
+For a subsequent release with the same GitHub policy, pass the previous `update.json` using `-PreviousManifest`. Local generation produces an offline setup and a complete portable archive with its update payload. These packages include the C++ runtime.
+
 </details>
 
+### Build the Linux x64 packages
+
+Build the desktop in Linux x64, including an existing Ubuntu 24.04 WSL, with the same chat and MCP options. Set `CYVIDEOLAB_LINUX_RUNTIME_DIRS` for non-system libraries and `CYVIDEOLAB_LINUX_RUNTIME_NOTICES` for their notices. Use Bash, Python 3, `patchelf`, `dpkg-deb` and matching Linux CyInstaller engines.
+
+```sh
+bash scripts/package-cyinstaller-linux.sh build/desktop \
+  /path/to/CyInstaller/cyinstall /path/to/CyInstaller \
+  build/releases/0.2.3/linux-ready
+```
+
+The command creates `.run`, `.deb`, portable and update payloads. The `.run` installs for the current user. Install the `.deb` with `sudo apt install ./CyVideoLab-0.2.3-linux-x64.deb`; it places the program under `/opt/mrmybal.cyvideolab` and keeps personal files in each user's profile. No publisher APT repository is added. Debian updates go through CyInstaller and APT installs the verified local file.
+
+Managed `.run` and `.deb` installations use `$XDG_CONFIG_HOME/CyberAlien/CyVideoLab` (`~/.config` by default), with `cases/` and `models/`. Unmanaged source builds keep `$XDG_DATA_HOME/CyberAlien/CyVideoLab` (`~/.local/share` by default). VirtualBox uses SDL software rendering by default; `SDL_RENDER_DRIVER` selects another renderer.
+
 ---
+
+<details>
+<summary>Assemble a Windows/Linux release</summary>
+
+Build and test each platform, then generate its packages locally. The helper below creates one GitHub-mode update manifest for both systems and a complete SHA-256 list. Publish the entire folder, including engines and the `*-portable-payload.zip` files used by the updater. It does not generate a `.sig` file.
+
+```powershell
+python scripts/assemble-cyinstaller-release.py `
+  --windows build/releases/0.2.3/windows-ready --linux build/releases/0.2.3/linux-ready `
+  --engine C:/tools/CyInstaller/cyinstall.exe --out build/releases/0.2.3/ready
+```
+
+</details>
 
 ## License
 
@@ -100,10 +157,14 @@ CyVideoLab is distributed under [MIT](LICENSE). Detector weights and sample medi
 | [CyToolsCore and native dependencies](LICENCES/SOURCES.txt) | MIT | Desktop AI chat and MCP |
 | CyUI · [Dear ImGui](https://github.com/ocornut/imgui) · [MD4C](https://github.com/mity/md4c) | MIT | Desktop widgets and chat rendering |
 | [SDL3](https://github.com/libsdl-org/SDL) · [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | zlib · SIL OFL 1.1 | Desktop runtime and bundled font |
+| [Fluent System Icons subset](third_party/fluent-icons/README.md) | [MIT](third_party/fluent-icons/LICENSE) | Portable interface symbols |
+| [Fluent System Icons subset](third_party/fluent-icons/README.md) | [MIT](third_party/fluent-icons/LICENSE) | Portable interface symbols |
 | [CyDoc](https://github.com/MrMybal/CyDoc) | [MIT and reader notices](Documentation/DocData/assets/licences/CyDoc-MIT.txt) | Offline documentation |
 
 ## References
 
 - [Offline manual](Documentation/Documentation.html#/en/overview)
+- [First analysis](Documentation/Documentation.html#/en/quickstart), [examination and case files](Documentation/Documentation.html#/en/examination) and [troubleshooting](Documentation/Documentation.html#/en/troubleshooting)
+- The complete English/French manual uses **CyDoc 0.2.0**. After downloading or cloning the project, open `Documentation/Documentation.html` from disk with its complete `DocData` folder. Reading needs no server or internet connection; GitHub's file view does not run the reader. Use F1 in the application for contextual help.
 - [Report JSON Schema](schema/forensic-report.schema.json) and [native plugin example](examples/source_duration/source_duration.cpp)
 - [Validation corpus](validation/corpus.json), [test videos](videos-test/README.md) and [media credits](videos-test/LICENCES.md)

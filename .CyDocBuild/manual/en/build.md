@@ -1,10 +1,12 @@
 ---
 id: build
 title: Build and install
-description: Build and install · CyVideoLab
+description: Build the library or desktop application with the required optional dependencies.
 section: Developer reference
-order: 4
-revision: 1
+order: 10
+previous:
+next: integration#library
+revision: 5
 ---
 
 ## Dependencies {#dependencies}
@@ -22,11 +24,15 @@ Set `FFmpeg_ROOT`, `OpenCV_DIR`, `CURL_ROOT` and `Torch_DIR` when CMake needs he
 
 ## Desktop package {#desktop}
 
-Set `CYVIDEOLAB_DESKTOP=ON` and `CYVIDEOLAB_CYUI_SOURCE_DIR` to the CyUI checkout. Use SDL3 3.4+ or set `CYVIDEOLAB_SDL3_SOURCE_DIR` to build it. The chat and MCP builds use CMake 3.24+ and the native CyToolsCore 0.14.1 prefix built with the pinned CyMCPSDK 0.7.2. Supply the prefix in `CMAKE_PREFIX_PATH`. Set `CYVIDEOLAB_MCP=OFF` and `CYVIDEOLAB_CHAT=OFF` to build the desktop with neither feature.
+Set `CYVIDEOLAB_DESKTOP=ON` and point `CYVIDEOLAB_CYUI_SOURCE_DIR` to CyUI 1.3.0 at commit `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. Use SDL3 3.4+ or set `CYVIDEOLAB_SDL3_SOURCE_DIR` to build it. The chat and MCP builds use CMake 3.24+ and the native CyToolsCore 0.14.1 prefix built with the pinned CyMCPSDK 0.7.2. Build the SDK chat component using the same CyUI checkout. Supply the prefix in `CMAKE_PREFIX_PATH`. Set `CYVIDEOLAB_MCP=OFF` and `CYVIDEOLAB_CHAT=OFF` to build the desktop with neither feature.
 
 Install the `Desktop` component to get `bin/cyvideolab_desktop.exe` on Windows with its help files. For a portable installation, set `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` and `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` before building. The target system needs the matching Visual C++ runtime. See the repository README for the commands that build the CyToolsCore prefix.
 
+The desktop build uses the MIT CyModelHub C++ client. Set `CYVIDEOLAB_MODELHUB_SOURCE_DIR` to use a local source checkout. Without a local checkout, CMake fetches the pinned revision. Install the CyModelHub service separately. To enable the isolated catalogue and installer test, configure `CYVIDEOLAB_MODELHUB_TEST_SERVICE` with the service executable.
+
 ## Run the validation corpus {#corpus}
+
+This developer workflow generates comparison clips and detector reports. To examine an existing clip interactively, start with [your first analysis](doc:quickstart) instead.
 
 Build with `CYVIDEOLAB_VALIDATION=ON`. Use `cyvideolab_reference_media` to download the pinned media sources and `cyvideolab_corpus` to generate the controlled clips and manifest. H.264 cases require a command-line FFmpeg with libx264. Select it using `CYVIDEOLAB_CORPUS_FFMPEG_EXECUTABLE`.
 
@@ -39,3 +45,11 @@ cyvideolab_validation corpus build/release/validation/corpus/manifest.json resul
 ```
 
 Run `cyvideolab_validation` from its build or installation directory, or put that directory on your PATH. Use the model-fetch command on a build with HTTPS support.
+
+## Generate installable and portable releases {#packaging}
+
+Use the CyInstaller 0.1.0 release and engine SHA-256 hashes recorded in `.cyinstaller/engine.json`. Verify the downloaded archive before running it. The application manifest uses `signing.mode: github` explicitly, and keeps its permanent ID and installed/portable data paths. No signing key, external verifier or GitHub Actions job is needed.
+
+Run `scripts/package-cyinstaller.ps1` on Windows and `scripts/package-cyinstaller-linux.sh` in Linux/WSL after building and testing the desktop. The Linux script creates `.run`, `.deb` and portable outputs; Debian uses per-user XDG configuration with the local engine under `/opt/mrmybal.cyvideolab`. It adds no publisher APT repository. Assemble both outputs using `scripts/assemble-cyinstaller-release.py`. The repository README provides complete commands.
+
+Publish the complete generated folder: application manifest, `update.json`, SHA-256 list, per-platform engines, update payloads, complete `*-portable.zip`, `*-portable-payload.zip` and installers. GitHub mode produces no `.sig`. Keep the configured repository's visibility; while private, distribute the offline artifacts through authenticated downloads and describe the [online update limitation](doc:troubleshooting#updates).

@@ -1,11 +1,13 @@
 ---
 id: detectors
 title: Détecteurs et modèles
-description: Détecteurs et modèles · CyVideoLab
+description: Comprendre les quatre signaux et installer uniquement les poids nécessaires.
 section: Utiliser CyVideoLab
-order: 2
+order: 4
 parent: overview
-sourceRevision: 1
+previous: examination
+next: assistant
+sourceRevision: 3
 ---
 
 ## Interpréter les signaux {#signals}
@@ -19,8 +21,12 @@ sourceRevision: 1
 
 Examinez les indices dans leur contexte. Une image clé traduit une décision d’encodage. Un tag d’encodeur est une métadonnée déclarée. Les mesures rPPG, l’activité audio et le flux optique s’interprètent selon le domaine de la vidéo.
 
+Commencez par le [statut du détecteur](doc:reports#statuses), puis examinez l’intervalle et les mesures. Un décalage lip-sync positif est une durée, pas une probabilité. Un score CLIP dépend du classifieur et de son seuil ; il ne représente pas une probabilité générale que toute la vidéo soit artificielle. Comparez le signal suspecté à des vidéos témoins adaptées.
+
 ## Installer les poids des détecteurs {#models}
 
-Ouvrez **Modèles** et téléchargez les poids requis. L’application vérifie leur taille et leur SHA-256 d’après le manifeste épinglé. YuNet sert au suivi des visages. Ajoutez Face Mesh pour le lip-sync et les poids CLIP pour le face-swap. Utilisez une compilation qui inclut le détecteur correspondant.
+Installez [CyModelHub](https://github.com/MrMybal/CyModelHub/releases/latest). Ouvrez **Modèles** pour rechercher dans le catalogue partagé et installer ou vérifier les poids requis. YuNet sert au suivi des visages. Ajoutez Face Mesh pour le lip-sync et les poids CLIP pour le face-swap. Utilisez une compilation qui inclut le détecteur correspondant.
 
-Pour partager les poids entre l’application et le validateur sur la même machine, pointez les deux vers le même cache. Sélectionnez-le avec `--model-cache`. Indiquez un fichier PEM avec `--ca-bundle` si le transport HTTPS en a besoin. [Détails de compilation](doc:build#dependencies)
+L’effacement d’objet et la double compression H.264 ne nécessitent pas de poids de réseau neuronal à télécharger. Le modèle de conversation d’Ollama est distinct des poids des détecteurs. Après l’installation ou la vérification des poids, relancez l’analyse pour produire un nouveau rapport. [Résoudre un détecteur indisponible](doc:troubleshooting#detectors).
+
+L’application, y compris en mode MCP, retrouve les poids précis via CyModelHub, ouvre leurs chemins partagés en lecture seule et contrôle la taille et le SHA-256 du manifeste épinglé. Indiquez un exécutable de service personnalisé avec `CYMODELHUB_SERVICE`. L’application peut aussi lire les poids précédemment téléchargés dans `--model-cache`. Le validateur autonome utilise ce cache local. [Détails de compilation](doc:build#dependencies)

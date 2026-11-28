@@ -131,7 +131,7 @@ std::string App::expert_report_html() const {
     // Title block.
     html << "<p class=\"dim\">" << t("FORENSIC VIDEO EXAMINATION") << "</p><h1>" << t("Expert report") << "</h1>"
          << "<p class=\"dim\">" << escape(utf8(file.filename())) << " · " << t("generated on") << " "
-         << escape(local_time_text(utc_now())) << " · CyVideoLab 0.2.1</p><table>";
+         << escape(local_time_text(utc_now())) << " · CyVideoLab " CYVIDEOLAB_VERSION "</p><table>";
     html << row(tr("Case number"), escape(data.case_number.empty() ? "—" : data.case_number));
     html << row(tr("Examiner"), escape(data.examiner.empty() ? "—" : data.examiner));
     html << row(tr("Organisation"), escape(data.organisation.empty() ? "—" : data.organisation));
@@ -280,7 +280,7 @@ std::string App::expert_report_html() const {
 
     // Reproducibility.
     html << "<h2>" << section++ << ". " << t("Reproducibility") << "</h2><table>";
-    html << row(tr("Software"), "CyVideoLab " + escape(document_ ? document_->report->base.library_version : std::string("0.2.1")));
+    html << row(tr("Software"), "CyVideoLab " + escape(document_ ? document_->report->base.library_version : std::string(CYVIDEOLAB_VERSION)));
     if (document_) {
         const auto digest = picosha2::hash256_hex_string(document_->json);
         html << row(tr("SHA-256 of the JSON report"), "<span class=\"mono\">" + digest + "</span>");

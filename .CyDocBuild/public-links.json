@@ -1,0 +1,12 @@
+{
+  "description": "Published CyVideoLab page, section, code and media IDs retained from the CyDoc 0.1.0 manual. Applies to en and fr.",
+  "pages": {
+    "assistant": ["ollama", "mcp"],
+    "build": ["dependencies", "desktop", "corpus", "L1", "L2", "L3", "L4", "code-2-L1", "code-2-L2", "code-2-L3", "code-2-L4", "code-2-L5"],
+    "detectors": ["signals", "models"],
+    "integration": ["library", "cyui", "plugins", "L1", "L2", "code-2-L1", "code-2-L2", "code-2-L3", "code-2-L4", "code-2-L5"],
+    "overview": ["getting-started"],
+    "reports": ["timeline", "json"]
+  },
+  "media": {"overview": ["timeline"]}
+}

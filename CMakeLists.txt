@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-project(CyVideoLab VERSION 0.2.1 LANGUAGES CXX)
+project(CyVideoLab VERSION 0.2.3 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)

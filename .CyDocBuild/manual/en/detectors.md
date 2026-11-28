@@ -1,11 +1,13 @@
 ---
 id: detectors
 title: Detectors and models
-description: Detectors and models · CyVideoLab
+description: Understand the four signals and install only the detector weights you need.
 section: Using CyVideoLab
-order: 2
+order: 4
 parent: overview
-revision: 1
+previous: examination
+next: assistant
+revision: 3
 ---
 
 ## Interpret the signals {#signals}
@@ -19,8 +21,12 @@ revision: 1
 
 Read findings as evidence to review in context. A keyframe reflects an encoding decision. An encoder tag is declared metadata. Estimates from rPPG, audio activity and optical flow require domain-specific interpretation.
 
+Start with the [detector status](doc:reports#statuses), then inspect the reported interval and measurements. A positive lip-sync offset is a time offset, not a probability. A CLIP score depends on its classifier and threshold; it is not a general probability that the entire video is artificial. Compare a suspected signal with suitable control footage.
+
 ## Install detector weights {#models}
 
-Open **Models** and download the required weights. The app verifies the size and SHA-256 against the pinned manifest. YuNet is used for face tracking. Add Face Mesh for lip-sync and the CLIP weights for face-swap. Use a downloaded build with the matching detector enabled.
+Install [CyModelHub](https://github.com/MrMybal/CyModelHub/releases/latest). Open **Models** to search the shared catalogue and install or verify the required weights. YuNet is used for face tracking. Add Face Mesh for lip-sync and the CLIP weights for face-swap. Use a build with the matching detector enabled.
 
-For shared local use across the desktop and validation tool, point both to the same model cache. Use `--model-cache` to select it and `--ca-bundle` when the configured HTTPS transport needs an external PEM bundle. [Build details](doc:build#dependencies)
+Object removal and H.264 double-compression do not need downloaded neural-network weights. Ollama's conversation model is separate from detector weights. After installing or verifying weights, rerun the analysis to produce a new report. [Resolve an unavailable detector](doc:troubleshooting#detectors).
+
+Desktop analyses, including MCP requests, resolve the exact weights through CyModelHub, open the shared paths read-only and verify the size and SHA-256 from the pinned manifest. Set `CYMODELHUB_SERVICE` to point to a custom service executable. The desktop can also read previously downloaded weights from `--model-cache`. The standalone validator uses that local cache. [Build details](doc:build#dependencies)

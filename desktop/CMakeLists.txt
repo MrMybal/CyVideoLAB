@@ -1,4 +1,20 @@
 set(CYVIDEOLAB_SDL3_SOURCE_DIR "" CACHE PATH "SDL3 source checkout, when no SDL3 package is available")
+get_filename_component(default_modelhub "${CMAKE_CURRENT_SOURCE_DIR}/../../../CyModelHub" ABSOLUTE)
+set(CYVIDEOLAB_MODELHUB_SOURCE_DIR "${default_modelhub}" CACHE PATH "CyModelHub source checkout")
+if(NOT TARGET CyModelHub::Client)
+    set(CYMODELHUB_BUILD_SERVICE OFF)
+    set(CYMODELHUB_BUILD_APP OFF)
+    set(CYMODELHUB_BUILD_TESTS OFF)
+    if(EXISTS "${CYVIDEOLAB_MODELHUB_SOURCE_DIR}/CMakeLists.txt")
+        add_subdirectory("${CYVIDEOLAB_MODELHUB_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/modelhub" EXCLUDE_FROM_ALL)
+    else()
+        include(FetchContent)
+        FetchContent_Declare(CyModelHub GIT_REPOSITORY https://github.com/MrMybal/CyModelHub.git
+            GIT_TAG bda477b76f563fef6b02213fe630a87530399c9f)
+        FetchContent_MakeAvailable(CyModelHub)
+    endif()
+endif()
+get_target_property(modelhub_source CyModelHub::Client SOURCE_DIR)
 set(backends "${CYVIDEOLAB_CYUI_SOURCE_DIR}/third_party/imgui-sdl3")
 if(NOT EXISTS "${backends}/imgui_impl_sdl3.cpp")
     message(FATAL_ERROR "The desktop example needs CyUI's SDL backends. Set CYVIDEOLAB_CYUI_SOURCE_DIR.")
@@ -16,14 +32,25 @@ if(NOT TARGET SDL3::SDL3)
     set(SDL_EXAMPLES OFF)
     add_subdirectory("${CYVIDEOLAB_SDL3_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/sdl" EXCLUDE_FROM_ALL)
 endif()
-add_executable(cyvideolab_desktop main.cpp app.cpp pages.cpp pages_lab.cpp report_html.cpp locale.cpp inspection.cpp
+add_executable(cyvideolab_desktop main.cpp app.cpp pages.cpp pages_lab.cpp report_html.cpp locale.cpp inspection.cpp installer.cpp model_hub.cpp
     frame_lab.cpp audio_lab.cpp case_file.cpp image_io.cpp player.cpp report_view.cpp
     "${backends}/imgui_impl_sdl3.cpp" "${backends}/imgui_impl_sdlrenderer3.cpp")
+set(desktop_icons "${PROJECT_SOURCE_DIR}/third_party/fluent-icons/CyVideoLabIcons.ttf")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${desktop_icons}")
+file(READ "${desktop_icons}" desktop_icons_hex HEX)
+string(REGEX REPLACE "(..)" "0x\\1," desktop_icons_bytes "${desktop_icons_hex}")
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/icons_data.hpp"
+    CONTENT "#pragma once\ninline constexpr unsigned char desktop_icons[] = {@desktop_icons_bytes@};\n" @ONLY)
+target_include_directories(cyvideolab_desktop PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_include_directories(cyvideolab_desktop PRIVATE "${backends}" "${PROJECT_SOURCE_DIR}/third_party/nlohmann"
     "${PROJECT_SOURCE_DIR}/third_party/picosha2")
-target_link_libraries(cyvideolab_desktop PRIVATE CyVideoLab::CyUI CyUI::Plots SDL3::SDL3)
+target_link_libraries(cyvideolab_desktop PRIVATE CyVideoLab::CyUI CyUI::Plots SDL3::SDL3 CyModelHub::Client)
 file(RELATIVE_PATH desktop_manual_from_bin "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_PREFIX}/Documentation")
-target_compile_definitions(cyvideolab_desktop PRIVATE CYVIDEOLAB_DESKTOP_MANUAL_DIR="${desktop_manual_from_bin}")
+file(RELATIVE_PATH desktop_root_from_bin "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_PREFIX}")
+target_compile_definitions(cyvideolab_desktop PRIVATE
+    CYVIDEOLAB_VERSION="${PROJECT_VERSION}"
+    CYVIDEOLAB_DESKTOP_MANUAL_DIR="${desktop_manual_from_bin}"
+    CYVIDEOLAB_DESKTOP_ROOT_DIR="${desktop_root_from_bin}")
 add_custom_target(cyvideolab_desktop_manual
     COMMAND "${CMAKE_COMMAND}" -E copy_directory
         "${PROJECT_SOURCE_DIR}/Documentation" "$<TARGET_FILE_DIR:cyvideolab_desktop>/Documentation"
@@ -57,8 +84,6 @@ if(CYVIDEOLAB_MCP OR CYVIDEOLAB_CHAT)
             "$<TARGET_FILE:CyTools::Communication>" "$<TARGET_FILE_DIR:cyvideolab_desktop>")
     elseif(APPLE)
         set_property(TARGET cyvideolab_desktop APPEND PROPERTY INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
-    else()
-        set_property(TARGET cyvideolab_desktop APPEND PROPERTY INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
     endif()
 endif()
 if(CYVIDEOLAB_MCP)
@@ -89,6 +114,11 @@ if(WIN32)
 endif()
 set(CYVIDEOLAB_WINDOWS_RUNTIME_DIRS "" CACHE STRING "Windows DLL directories for a portable desktop installation")
 set(CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES "" CACHE PATH "Third-party notices for the Windows runtime DLLs")
+set(CYVIDEOLAB_LINUX_RUNTIME_DIRS "" CACHE STRING "Non-system Linux library directories for a portable desktop installation")
+set(CYVIDEOLAB_LINUX_RUNTIME_NOTICES "" CACHE PATH "Third-party notices for bundled Linux runtime libraries")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set_property(TARGET cyvideolab_desktop APPEND PROPERTY INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+endif()
 if(WIN32 AND CYVIDEOLAB_WINDOWS_RUNTIME_DIRS)
     install(TARGETS cyvideolab_desktop RUNTIME_DEPENDENCY_SET cyvideolab_runtime
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop)
@@ -98,11 +128,20 @@ if(WIN32 AND CYVIDEOLAB_WINDOWS_RUNTIME_DIRS)
         POST_EXCLUDE_REGEXES [=[[/\\][Ss][Yy][Ss][Tt][Ee][Mm]32[/\\]]=]
             [=[[/\\][Ss][Yy][Ss][Ww][Oo][Ww]64[/\\]]=]
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CYVIDEOLAB_LINUX_RUNTIME_DIRS)
+    install(TARGETS cyvideolab_desktop RUNTIME_DEPENDENCY_SET cyvideolab_runtime
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop)
+    install(RUNTIME_DEPENDENCY_SET cyvideolab_runtime
+        DIRECTORIES ${CYVIDEOLAB_LINUX_RUNTIME_DIRS}
+        POST_EXCLUDE_REGEXES "^/(usr/)?lib(64)?/"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Desktop)
 else()
     install(TARGETS cyvideolab_desktop RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop)
 endif()
 set(notices "${CMAKE_INSTALL_DATADIR}/CyVideoLab/desktop-licenses")
+install(FILES "${modelhub_source}/LICENSE-MIT" DESTINATION "${notices}" RENAME CyModelHub-client-MIT.txt COMPONENT Desktop)
 install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" DESTINATION "${notices}" RENAME CyVideoLab-MIT.txt COMPONENT Desktop)
+install(FILES "${PROJECT_SOURCE_DIR}/third_party/fluent-icons/LICENSE" DESTINATION "${notices}" RENAME Fluent-System-Icons-MIT.txt COMPONENT Desktop)
 install(FILES "${CYVIDEOLAB_CYUI_SOURCE_DIR}/LICENSE" DESTINATION "${notices}" RENAME CyUI-MIT.txt COMPONENT Desktop)
 install(FILES "${backends}/LICENSE.txt" DESTINATION "${notices}" RENAME DearImGui-MIT.txt COMPONENT Desktop)
 install(FILES "${CYVIDEOLAB_CYUI_SOURCE_DIR}/third_party/jetbrains-mono/OFL.txt" DESTINATION "${notices}" RENAME JetBrainsMono-OFL.txt COMPONENT Desktop)
@@ -125,6 +164,9 @@ if(CYVIDEOLAB_CHAT)
 endif()
 if(WIN32 AND CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES)
     install(DIRECTORY "${CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES}/" DESTINATION "${notices}/runtime" COMPONENT Desktop)
+endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CYVIDEOLAB_LINUX_RUNTIME_NOTICES)
+    install(DIRECTORY "${CYVIDEOLAB_LINUX_RUNTIME_NOTICES}/" DESTINATION "${notices}/runtime" COMPONENT Desktop)
 endif()
 
 if(CYVIDEOLAB_TESTS AND TARGET cyvideolab_validation AND CYVIDEOLAB_FFMPEG_EXECUTABLE AND CYVIDEOLAB_OPTICAL_FLOW)
@@ -158,5 +200,27 @@ if(CYVIDEOLAB_TESTS AND CYVIDEOLAB_CHAT AND CYVIDEOLAB_FFMPEG_EXECUTABLE)
             "$<TARGET_FILE:cyvideolab_desktop>" "$<TARGET_FILE:cyvideolab_source_duration>"
             "${PROJECT_BINARY_DIR}/tests/media/cut.mp4" "${CMAKE_CURRENT_BINARY_DIR}/chat-smoke")
         set_tests_properties(cyvideolab.chat PROPERTIES FIXTURES_REQUIRED video_files TIMEOUT 50)
+    endif()
+endif()
+
+if(CYVIDEOLAB_TESTS)
+    foreach(test_name IN ITEMS cyvideolab.desktop cyvideolab.mcp cyvideolab.chat)
+        if(TEST ${test_name})
+            set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT
+                "CYMODELHUB_DATA=${CMAKE_CURRENT_BINARY_DIR}/modelhub-offline/${test_name}"
+                "CYMODELHUB_SERVICE=${CMAKE_CURRENT_BINARY_DIR}/missing-cymodelhub-service")
+        endif()
+    endforeach()
+    set(CYVIDEOLAB_MODELHUB_TEST_SERVICE "" CACHE FILEPATH "CyModelHub service executable for isolated integration tests")
+    if(CYVIDEOLAB_MODELHUB_TEST_SERVICE)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_executable(cyvideolab_modelhub_tests model_hub_tests.cpp model_hub.cpp)
+        target_link_libraries(cyvideolab_modelhub_tests PRIVATE CyVideoLab::CyVideoLab CyModelHub::Client)
+        if(MINGW)
+            target_link_options(cyvideolab_modelhub_tests PRIVATE -municode)
+        endif()
+        add_test(NAME cyvideolab.modelhub COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/model_hub_test.py"
+            "$<TARGET_FILE:cyvideolab_modelhub_tests>" "$<TARGET_FILE:cyvideolab_desktop>" "${CYVIDEOLAB_MODELHUB_TEST_SERVICE}")
+        set_tests_properties(cyvideolab.modelhub PROPERTIES TIMEOUT 100)
     endif()
 endif()

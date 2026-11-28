@@ -18,6 +18,8 @@ struct ModelSpec {
 using DownloadSink = std::function<void(std::span<const std::uint8_t>)>;
 // A synchronous HTTPS transport supplied by the application. It must honor cancellation.
 using ModelDownload = std::function<void(const std::string&, const DownloadSink&, std::stop_token)>;
+// An optional read-only source of weights managed by the host application.
+using ModelPathResolver = std::function<std::optional<std::filesystem::path>(const ModelSpec&, std::stop_token)>;
 
 #if CYVIDEOLAB_HAS_HTTPS
 struct HttpsOptions {
@@ -30,7 +32,8 @@ struct HttpsOptions {
 class ModelCache {
 public:
     explicit ModelCache(std::filesystem::path directory);
-    // Verifies the cached file and returns its path. Prefer load() before parsing weights: another
+    ModelCache(std::filesystem::path directory, ModelPathResolver shared_model);
+    // Checks the shared path first, then the private cache. Prefer load() before parsing weights: another
     // process could replace the file between this check and a later read.
     [[nodiscard]] std::optional<std::filesystem::path> find(
         const ModelSpec& model, std::stop_token stop = {}) const;
@@ -43,6 +46,7 @@ public:
 
 private:
     std::filesystem::path directory_;
+    ModelPathResolver shared_model_;
 };
 
 enum class AnalysisTool { face_tracking, face_swap, lip_sync, object_removal,

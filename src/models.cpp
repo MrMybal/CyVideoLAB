@@ -136,7 +136,10 @@ std::string sha256_file(const std::filesystem::path& file, std::stop_token stop)
     return picosha2::get_hash_hex_string(hash);
 }
 
-ModelCache::ModelCache(std::filesystem::path directory) : directory_(std::move(directory)) {
+ModelCache::ModelCache(std::filesystem::path directory) : ModelCache(std::move(directory), {}) {}
+
+ModelCache::ModelCache(std::filesystem::path directory, ModelPathResolver shared_model)
+    : directory_(std::move(directory)), shared_model_(std::move(shared_model)) {
     if (directory_.empty()) {
         throw Error(ErrorCode::invalid_input, "Model cache directory cannot be empty");
     }
@@ -150,14 +153,18 @@ ModelCache::ModelCache(std::filesystem::path directory) : directory_(std::move(d
 std::optional<std::filesystem::path> ModelCache::find(const ModelSpec& model, std::stop_token stop) const {
     check_stop(stop);
     const auto digest = detail::validate_model_spec(model);
+    if (shared_model_) {
+        if (const auto shared = shared_model_(model, stop); shared && matches(*shared, model.byte_size, digest, stop))
+            return shared;
+    }
     const auto target = target_path(directory_, model, digest);
     return matches(target, model.byte_size, digest, stop) ? std::optional(target) : std::nullopt;
 }
 
-std::optional<std::vector<std::uint8_t>> ModelCache::load(const ModelSpec& model, std::stop_token stop) const {
+namespace {
+std::optional<std::vector<std::uint8_t>> read_weights(const std::filesystem::path& target,
+    const ModelSpec& model, const std::string& digest, std::stop_token stop) {
     check_stop(stop);
-    const auto digest = detail::validate_model_spec(model);
-    const auto target = target_path(directory_, model, digest);
     std::ifstream input(target, std::ios::binary);
     if (!input) {
         std::error_code error;
@@ -194,6 +201,18 @@ std::optional<std::vector<std::uint8_t>> ModelCache::load(const ModelSpec& model
         return std::nullopt;
     }
     return bytes;
+}
+} // namespace
+
+std::optional<std::vector<std::uint8_t>> ModelCache::load(const ModelSpec& model, std::stop_token stop) const {
+    check_stop(stop);
+    const auto digest = detail::validate_model_spec(model);
+    if (shared_model_) {
+        if (const auto shared = shared_model_(model, stop)) {
+            if (auto bytes = read_weights(*shared, model, digest, stop)) return bytes;
+        }
+    }
+    return read_weights(target_path(directory_, model, digest), model, digest, stop);
 }
 
 std::filesystem::path ModelCache::download(const ModelSpec& model, const ModelDownload& transport,

@@ -1,16 +1,18 @@
 ---
 id: assistant
 title: Chat IA et MCP
-description: Chat IA et MCP · CyVideoLab
+description: Connecter un modèle de conversation optionnel ou exposer l’analyse locale à un client MCP.
 section: Utiliser CyVideoLab
-order: 3
+order: 5
 parent: overview
-sourceRevision: 1
+previous: detectors
+next: troubleshooting
+sourceRevision: 2
 ---
 
 ## Connecter Ollama {#ollama}
 
-Ouvrez **Chat IA**, indiquez l’adresse d’Ollama et choisissez un modèle compatible avec les appels d’outils. L’adresse par défaut est `http://127.0.0.1:11434`. Installez séparément Ollama et son modèle de conversation.
+Affichez l’**Assistant IA** avec **Ctrl+L**, indiquez l’adresse d’Ollama et choisissez un modèle compatible avec les appels d’outils. L’adresse par défaut est `http://127.0.0.1:11434`. Installez séparément Ollama et son modèle de conversation. Le chat est optionnel ; la lecture, l’examen et l’analyse native fonctionnent sans lui.
 
 Choisissez **Analyser la vidéo ouverte** pour lancer les détecteurs natifs et les plugins configurés. Choisissez **Expliquer le rapport** pour interroger le rapport affiché. Demandez le détecteur, les horodatages de début et de fin et une mesure avec son unité. Comparez la réponse au rapport.
 
@@ -18,7 +20,9 @@ Le fournisseur reçoit le texte de la conversation et les mesures du rapport dem
 
 ## Connecter un client MCP {#mcp}
 
-Ouvrez **MCP**, choisissez un dossier média puis sélectionnez **Copier la configuration**. Collez l’entrée dans votre client MCP. Le client lance l’exécutable en mode `--mcp-stdio` avec le dossier sélectionné, les plugins éventuels et le cache de modèles. Le serveur résout les chemins des vidéos et des rapports à l’intérieur du dossier configuré.
+Ouvrez **Intégration MCP**, choisissez un dossier média puis sélectionnez **Copier la configuration**. Collez l’entrée dans votre client MCP. Le client lance l’exécutable en mode `--mcp-stdio` avec le dossier sélectionné, les plugins éventuels et le cache de modèles. Le serveur résout les chemins des vidéos et des rapports à l’intérieur du dossier configuré.
+
+Appelez d’abord `cyvideolab_list_detectors`, puis inspectez une vidéo de cette racine avant de demander l’analyse. Une connexion réussie expose les outils ci-dessous ; la disponibilité des détecteurs dépend toujours de la compilation et des poids. [Dépanner la connexion](doc:troubleshooting#connections).
 
 | Outil | Utilisation |
 | --- | --- |

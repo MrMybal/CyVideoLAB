@@ -4,6 +4,8 @@
 #include "case_file.hpp"
 #include "frame_lab.hpp"
 #include "inspection.hpp"
+#include "installer.hpp"
+#include "model_hub.hpp"
 #include "player.hpp"
 #include "report_view.hpp"
 #if CYVIDEOLAB_DESKTOP_CHAT
@@ -33,7 +35,7 @@ std::string format_seconds(double seconds);
 // Writes a tightly packed RGB24 image as PNG, or BMP when the extension asks for it.
 void save_png(const RgbImage& image, const std::filesystem::path& file);
 
-enum class Dialog { video, import_report, export_report, cache, certificates, mcp_root, export_frame, export_view, export_case };
+enum class Dialog { video, import_report, export_report, cache, mcp_root, export_frame, export_view, export_case };
 struct DialogResult { Dialog type; std::filesystem::path path; std::string error; };
 struct DialogInbox {
     std::mutex mutex;
@@ -83,7 +85,8 @@ struct DetectorView {
 class App {
 public:
     App(SDL_Window* window, SDL_Renderer* renderer, bool audio, std::filesystem::path preferences,
-        std::filesystem::path cache, std::filesystem::path certificates, std::filesystem::path executable,
+        std::filesystem::path cases, std::filesystem::path cache,
+        std::filesystem::path executable, InstallerLocation installer,
         std::vector<std::filesystem::path> plugin_paths, bool plugin_folder = true);
     ~App();
 
@@ -98,6 +101,8 @@ public:
     [[nodiscard]] bool failed() const;
     void tick(double delta);
     void draw();
+    void poll_installer();
+    void request_close();
     [[nodiscard]] bool quit_requested() const noexcept { return quit_; }
 
 #if CYVIDEOLAB_DESKTOP_TESTS
@@ -123,9 +128,8 @@ private:
     void open_report(const std::filesystem::path& file);
     void analyze(bool from_user = true);
     void cancel_work();
-#if CYVIDEOLAB_HAS_HTTPS
     void download_model(lab::ModelSpec model);
-#endif
+    void refresh_model_hub();
     void dialog(Dialog action);
     void poll_dialog();
     void set_report(std::optional<ReportDocument> report);
@@ -179,6 +183,7 @@ private:
     void no_report_state();
     [[nodiscard]] std::vector<DetectorView> detectors() const;
     [[nodiscard]] std::vector<lab::ModelSpec> known_models() const;
+    [[nodiscard]] const HubWeight* hub_weight(const lab::ModelSpec& model) const;
     [[nodiscard]] bool model_present(const lab::ModelSpec& model) const;
     [[nodiscard]] int video_stream() const;
 
@@ -190,7 +195,11 @@ private:
     std::map<std::string, Reliability, std::less<>> reliability_;
     std::string reliability_corpus_, reliability_date_;
     std::size_t reliability_videos_{};
-    std::filesystem::path preferences_, cache_, certificates_, executable_, mcp_root_;
+    std::filesystem::path preferences_, cases_, cache_, executable_, mcp_root_;
+    Task<HubCatalog> hub_catalog_;
+    std::array<char, 256> hub_search_{};
+    Installer installer_;
+    bool installer_confirm_pending_{}, installer_auto_done_{}, report_unsaved_{};
     std::vector<std::filesystem::path> plugin_paths_;
     std::vector<lab::AnalysisPlugin> plugins_;
     std::vector<std::filesystem::path> recent_;

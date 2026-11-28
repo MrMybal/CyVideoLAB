@@ -1,18 +1,35 @@
 ---
 id: reports
 title: Timeline and reports
-description: Timeline and reports · CyVideoLab
+description: Seek to observations, understand detector statuses and save the right report.
 section: Using CyVideoLab
-order: 1
+order: 2
 parent: overview
-revision: 1
+previous: quickstart
+next: examination
+revision: 2
 ---
 
 ## Navigate evidence {#timeline}
 
 Click the ruler to seek, or click a marker to seek and open its measurements. Zoom with the mouse wheel and pan with the middle button. Disable **Alerts only** to see other observations. **View previous frame** is available for a disappearance with a recorded last visible region.
 
-Use Space to play or pause, Left and Right to step by a frame. Ctrl+O opens video, Ctrl+I imports a report and Ctrl+S exports a report. The application checks the media SHA-256 before associating an imported report.
+Use Space to play or pause, Left and Right to step by a frame, and Shift+Left/Right to move by one second. N and P select the next or previous observation. Ctrl+O opens video, Ctrl+I imports a report and Ctrl+S exports a report. The application checks the media SHA-256 before associating an imported report.
+
+## Read the detector status first {#statuses}
+
+| JSON status | Meaning | Next action |
+| --- | --- | --- |
+| `completed` | The detector ran; zero alerts is a valid result. | Review any observations and the detector's scope. |
+| `insufficient_data` | The source did not provide enough usable evidence. | Read the detail: a silent clip or unsuitable face data can explain this. |
+| `unavailable` | A required build feature or weight is absent. | Check [detectors and models](doc:detectors#models). |
+| `failed` | The operation encountered an error. | Read its detail and follow [troubleshooting](doc:troubleshooting#detectors). |
+
+Disabling **Alerts only** reveals non-alert observations; it does not create results for a detector that could not run.
+
+## Choose an export {#exports}
+
+**Save report** (Ctrl+S) saves detector data as JSON for later import and automation. **Export expert report** saves a self-contained HTML document with the examination's notes, bookmarks and snapshots; open it in a browser to print it to PDF. These outputs serve different tasks. See [case files](doc:examination#case) for saving your written findings.
 
 ## Interpret JSON {#json}
 

@@ -1,5 +1,6 @@
 #include "mcp_server.hpp"
 #include "communication.hpp"
+#include "model_hub.hpp"
 #include "report_view.hpp"
 
 #include <cyvideolab/cyvideolab.hpp>
@@ -32,7 +33,7 @@ constexpr std::array detectors{
 
 struct Settings {
     fs::path root;
-    lab::ModelCache models;
+    fs::path cache;
     std::vector<lab::AnalysisPlugin> plugins;
 };
 
@@ -52,7 +53,7 @@ Settings read_settings(int argc, char** argv, const fs::path& default_cache) {
     std::error_code error;
     root = fs::canonical(root, error);
     if (error || !fs::is_directory(root, error)) throw std::runtime_error("Expected an existing MCP media directory");
-    Settings result{std::move(root), lab::ModelCache(std::move(cache)), {}};
+    Settings result{std::move(root), std::move(cache), {}};
     std::set<std::string_view> ids;
     for (const auto& module : modules) {
         auto plugin = lab::AnalysisPlugin::load(module);
@@ -247,13 +248,14 @@ void register_operations(cymcp::Registry& registry, const Settings& settings, cy
         {"items", {{"type", "string"}, {"minLength", 1}, {"maxLength", 128}}},
         {"description", "Select configured plugin IDs. Omit for all configured plugins."}};
     registry.add({"cyvideolab_analyze_video",
-        "Run forensic analysis with cached weights and return the common report or a readable MCP resource.",
+        "Run forensic analysis with verified weights and return the common report or a readable MCP resource.",
         std::move(analysis), output, true, [&](const Json& args, const CallContext& ctx) {
             return with_stop(ctx, [&](std::stop_token stop) {
                 const auto file = media_file(settings.root, args.at("video").get<std::string>());
                 const auto selected = select_plugins(settings, args);
+                const auto models = model_cache_with_hub(settings.cache);
                 const auto report = lab::build_forensic_report_with_plugins(file, selected, select_detectors(args),
-                    &settings.models, stop);
+                    &models, stop);
                 return report_result(report, lab::forensic_report_with_plugins_json(report, -1), resources, ctx);
             });
         }, {}});

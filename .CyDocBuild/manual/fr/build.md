@@ -1,10 +1,12 @@
 ---
 id: build
 title: Compiler et installer
-description: Compiler et installer · CyVideoLab
+description: Compiler la bibliothèque ou l’application avec les dépendances optionnelles nécessaires.
 section: Référence développeur
-order: 4
-sourceRevision: 1
+order: 10
+previous:
+next: integration#library
+sourceRevision: 5
 ---
 
 ## Dépendances {#dependencies}
@@ -22,11 +24,15 @@ Renseignez `FFmpeg_ROOT`, `OpenCV_DIR`, `CURL_ROOT` et `Torch_DIR` lorsque CMake
 
 ## Paquet autonome {#desktop}
 
-Activez `CYVIDEOLAB_DESKTOP=ON` et pointez `CYVIDEOLAB_CYUI_SOURCE_DIR` vers la copie de CyUI. Utilisez SDL3 3.4 ou ultérieur, ou indiquez ses sources avec `CYVIDEOLAB_SDL3_SOURCE_DIR`. Le chat et MCP utilisent CMake 3.24 ou ultérieur et le préfixe natif CyToolsCore 0.14.1 compilé avec la révision épinglée de CyMCPSDK 0.7.2. Fournissez ce préfixe dans `CMAKE_PREFIX_PATH`. Désactivez `CYVIDEOLAB_MCP` et `CYVIDEOLAB_CHAT` pour compiler le lecteur seul.
+Activez `CYVIDEOLAB_DESKTOP=ON` et pointez `CYVIDEOLAB_CYUI_SOURCE_DIR` vers CyUI 1.3.0 au commit `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. Utilisez SDL3 3.4 ou ultérieur, ou indiquez ses sources avec `CYVIDEOLAB_SDL3_SOURCE_DIR`. Le chat et MCP utilisent CMake 3.24 ou ultérieur et le préfixe natif CyToolsCore 0.14.1 compilé avec la révision épinglée de CyMCPSDK 0.7.2. Compilez le composant de chat du SDK avec la même copie de CyUI. Fournissez ce préfixe dans `CMAKE_PREFIX_PATH`. Désactivez `CYVIDEOLAB_MCP` et `CYVIDEOLAB_CHAT` pour compiler le lecteur seul.
 
 Installez le composant `Desktop` pour obtenir `bin/cyvideolab_desktop.exe` sous Windows avec ses fichiers d’aide. Pour une installation portable, indiquez `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` et `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` avant la compilation. Le système cible utilise le runtime Visual C++ correspondant. Le README du dépôt détaille les commandes qui construisent le préfixe CyToolsCore.
 
+L’application utilise le client C++ MIT de CyModelHub. Renseignez `CYVIDEOLAB_MODELHUB_SOURCE_DIR` pour utiliser une copie locale de ses sources. Sans copie locale, CMake récupère la révision épinglée. Installez le service CyModelHub séparément. Pour activer le test isolé du catalogue et de l’installation de poids, renseignez `CYVIDEOLAB_MODELHUB_TEST_SERVICE` avec l’exécutable du service.
+
 ## Exécuter le corpus de validation {#corpus}
+
+Ce parcours développeur produit des vidéos de comparaison et des rapports de détecteurs. Pour examiner une vidéo existante dans l’application, commencez plutôt par [votre première analyse](doc:quickstart).
 
 Compilez avec `CYVIDEOLAB_VALIDATION=ON`. Utilisez `cyvideolab_reference_media` pour télécharger les médias sources épinglés et `cyvideolab_corpus` pour générer les clips de contrôle et le manifeste. Les cas H.264 nécessitent un exécutable FFmpeg avec libx264. Sélectionnez-le avec `CYVIDEOLAB_CORPUS_FFMPEG_EXECUTABLE`.
 
@@ -39,3 +45,11 @@ cyvideolab_validation corpus build/release/validation/corpus/manifest.json resul
 ```
 
 Lancez `cyvideolab_validation` depuis son dossier de compilation ou d’installation, ou ajoutez ce dossier au PATH. La commande de téléchargement des poids utilise une compilation avec HTTPS.
+
+## Générer les releases installables et portables {#packaging}
+
+Utilisez la release CyInstaller 0.1.0 et les SHA-256 des moteurs indiqués dans `.cyinstaller/engine.json`. Vérifiez l’archive téléchargée avant de l’exécuter. Le manifeste choisit explicitement `signing.mode: github` et conserve l’identifiant permanent ainsi que les chemins des données installées/portables. Aucune clé de signature, vérification externe ni tâche GitHub Actions n’est nécessaire.
+
+Exécutez `scripts/package-cyinstaller.ps1` sous Windows et `scripts/package-cyinstaller-linux.sh` dans Linux/WSL après compilation et tests. Le script Linux produit `.run`, `.deb` et portable ; Debian utilise la configuration XDG par utilisateur et le moteur local sous `/opt/mrmybal.cyvideolab`. Il n’ajoute aucun dépôt APT éditeur. Assemblez les deux sorties avec `scripts/assemble-cyinstaller-release.py`. Le README du dépôt fournit les commandes complètes.
+
+Publiez tout le dossier généré : manifeste applicatif, `update.json`, liste SHA-256, moteurs de chaque plateforme, payloads de mise à jour, `*-portable.zip` complets, `*-portable-payload.zip` et installateurs. Le mode GitHub ne produit pas de `.sig`. Conservez la visibilité du dépôt configuré ; tant qu’il est privé, distribuez les fichiers hors ligne par téléchargement authentifié et décrivez la [limite des mises à jour en ligne](doc:troubleshooting#updates).

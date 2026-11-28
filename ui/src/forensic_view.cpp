@@ -1,6 +1,6 @@
 #include <cyvideolab/ui/forensic_view.hpp>
 
-#include <cyui/Core.h>
+#include <cyui/CyUI.h>
 #include <cyui/modules/Timeline.h>
 
 #include <algorithm>
@@ -14,6 +14,9 @@
 #endif
 
 namespace cyvideolab::ui {
+
+static_assert(CYUI_VERSION_NUM == 10300 && std::string_view(CYUI_VERSION) == "1.3.0",
+    "CyVideoLab requires CyUI 1.3.0");
 
 namespace {
 

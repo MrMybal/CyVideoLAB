@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "icons_data.hpp"
 #if CYVIDEOLAB_DESKTOP_MCP
 #include "mcp_server.hpp"
 #endif
@@ -11,6 +12,9 @@
 #include <chrono>
 #include <cmath>
 #include <memory>
+#if defined(__linux__)
+#include <fstream>
+#endif
 
 namespace desktop {
 namespace {
@@ -22,7 +26,7 @@ struct Arguments {
     fs::path video, report, cache, certificates, capture, profile;
     std::vector<fs::path> plugins;
     double position{};
-    std::string page;
+    std::string page, updated_from;
     bool french{}, all_observations{}, detect_events{}, plugin_folder{true};
 #if CYVIDEOLAB_DESKTOP_TESTS
     bool exercise{};
@@ -43,6 +47,8 @@ Arguments parse_arguments(int argc, char** argv) {
         else if (arg == "--all-observations") result.all_observations = true;
         else if (arg == "--detect-events") result.detect_events = true;
         else if (arg == "--no-plugin-folder") result.plugin_folder = false;
+        else if (arg == "--cy-updated-from" && i + 1 < argc && !std::string_view(argv[i + 1]).starts_with("--"))
+            result.updated_from = argv[++i];
         else if (arg == "--profile" && i + 1 < argc) result.profile = path_from_utf8(argv[++i]);
         else if (arg == "--page" && i + 1 < argc) result.page = argv[++i];
         else if (arg == "--report" && i + 1 < argc) result.report = path_from_utf8(argv[++i]);
@@ -76,7 +82,16 @@ fs::path default_model_cache(const fs::path& folder) {
     return folder.empty() ? fs::path("model-cache") : folder / "models";
 }
 
-int run(const Arguments& args, fs::path executable) {
+int run(const Arguments& args, fs::path executable, InstallerLocation installer) {
+#if defined(__linux__)
+    // Keep SDL's software window surface from implicitly creating a GPU renderer.
+    SDL_SetHintWithPriority(SDL_HINT_FRAMEBUFFER_ACCELERATION, "0", SDL_HINT_DEFAULT);
+    // Mesa's virtual display can fail during OpenGL context creation.
+    std::string machine;
+    if (std::ifstream product{"/sys/class/dmi/id/product_name"};
+        std::getline(product, machine) && machine == "VirtualBox")
+        SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, SDL_SOFTWARE_RENDERER, SDL_HINT_DEFAULT);
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO)) throw std::runtime_error(SDL_GetError());
     struct SdlLifetime { ~SdlLifetime() { SDL_Quit(); } } sdl;
     const bool audio = args.capture.empty() && SDL_InitSubSystem(SDL_INIT_AUDIO);
@@ -108,19 +123,40 @@ int run(const Arguments& args, fs::path executable) {
     theme.dpiScale = std::max(1.0f, SDL_GetWindowDisplayScale(window.get()));
     cyui::apply(theme);
     cyui::loadFonts();
+    if (!cyui::iconsAvailable()) {
+        for (auto* font : {cyui::uiFont(), cyui::boldFont()}) {
+            ImFontConfig symbols;
+            symbols.MergeMode = true;
+            symbols.DstFont = font;
+            symbols.FontDataOwnedByAtlas = false;
+            symbols.PixelSnapH = true;
+            symbols.GlyphMinAdvanceX = cyui::metrics().fontSize;
+            symbols.GlyphMaxAdvanceX = cyui::metrics().fontSize;
+            ImGui::GetIO().Fonts->AddFontFromMemoryTTF(const_cast<unsigned char*>(desktop_icons),
+                static_cast<int>(sizeof(desktop_icons)), cyui::metrics().fontSize, &symbols);
+        }
+    }
     register_locale();
     view::register_translations();
     imgui.ui = ImGui_ImplSDL3_InitForSDLRenderer(window.get(), renderer.get());
     if (imgui.ui) imgui.render = ImGui_ImplSDLRenderer3_Init(renderer.get());
     if (!imgui.render) throw std::runtime_error("Unable to initialize ImGui SDL rendering");
     // --profile keeps preferences, recent files and cases apart, for tests and separate investigations.
-    const auto folder = args.profile.empty() ? preferences_folder() : fs::absolute(args.profile);
-    if (!args.profile.empty()) fs::create_directories(folder);
-    const auto cache = args.cache.empty() ? default_model_cache(folder) : args.cache;
-    if (const auto* base = SDL_GetBasePath()) executable = path_from_utf8(base) / executable.filename();
-    App app(window.get(), renderer.get(), audio, folder, cache, args.certificates, std::move(executable), args.plugins,
-        args.plugin_folder);
+    const bool managed_profile = args.profile.empty() && installer.valid;
+    const auto folder = managed_profile ? installer.config :
+        args.profile.empty() ? preferences_folder() : fs::absolute(args.profile);
+    if (!folder.empty()) fs::create_directories(folder);
+    const auto cases = managed_profile ? installer.cases : folder.empty() ? fs::path{} : folder / "cases";
+    const auto cache = !args.cache.empty() ? args.cache :
+        managed_profile ? installer.models : default_model_cache(folder);
+    if (!args.certificates.empty()) SDL_Log("Configure HTTPS certificates for the CyModelHub service.");
+    App app(window.get(), renderer.get(), audio, folder, cases, cache, std::move(executable),
+        std::move(installer), args.plugins, args.plugin_folder);
     if (args.french) cyui::setLocale("fr");
+    if (!args.updated_from.empty()) {
+        const auto message = tr("CyVideoLab was updated from version") + " " + args.updated_from;
+        cyui::notify(message.c_str(), cyui::Tone::success);
+    }
     if (args.all_observations) app.show_all_observations();
     if (!app.set_initial_page(args.page, args.detect_events)) throw std::runtime_error("Unknown page: " + args.page);
 #if CYVIDEOLAB_DESKTOP_TESTS
@@ -139,18 +175,19 @@ int run(const Arguments& args, fs::path executable) {
     if (!args.test_chat_output.empty()) capture_timeout = 180s;
 #endif
     const auto capture_deadline = previous + capture_timeout;
-    bool running = true;
     unsigned frames = 0;
-    while (running && !app.quit_requested()) {
+    while (!app.quit_requested()) {
+        bool close_requested = false;
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             ImGui_ImplSDL3_ProcessEvent(&event);
-            if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) running = false;
+            if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) close_requested = true;
             if (event.type == SDL_EVENT_DROP_FILE && event.drop.data) app.dropped(path_from_utf8(event.drop.data));
             if (event.type == SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED)
                 cyui::applyDpi(std::max(1.0f, SDL_GetWindowDisplayScale(window.get())));
         }
-        if (!running) break;
+        if (close_requested) app.request_close();
+        if (app.quit_requested()) break;
         const auto now = std::chrono::steady_clock::now();
         app.tick(std::chrono::duration<double>(now - previous).count());
         previous = now;
@@ -200,6 +237,7 @@ int run(const Arguments& args, fs::path executable) {
             return ok ? 0 : 1;
         }
         SDL_RenderPresent(renderer.get());
+        app.poll_installer();
         if (!args.capture.empty()) SDL_Delay(8);
     }
     return 0;
@@ -209,11 +247,15 @@ int run(const Arguments& args, fs::path executable) {
 } // namespace desktop
 
 int main(int argc, char** argv) try {
+    auto executable = desktop::path_from_utf8(argv[0]);
+    if (const auto* base = SDL_GetBasePath()) executable = desktop::path_from_utf8(base) / executable.filename();
+    auto installer = desktop::installer_location(executable);
 #if CYVIDEOLAB_DESKTOP_MCP
     if (argc > 1 && std::string_view(argv[1]) == "--mcp-stdio")
-        return desktop::run_mcp(argc, argv, desktop::default_model_cache(desktop::preferences_folder()));
+        return desktop::run_mcp(argc, argv, installer.valid ? installer.models :
+            desktop::default_model_cache(desktop::preferences_folder()));
 #endif
-    return desktop::run(desktop::parse_arguments(argc, argv), desktop::path_from_utf8(argv[0]));
+    return desktop::run(desktop::parse_arguments(argc, argv), std::move(executable), std::move(installer));
 } catch (const std::exception& error) {
     SDL_Log("%s", error.what());
     return 1;

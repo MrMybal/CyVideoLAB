@@ -5,7 +5,7 @@ This file is for assistants working on the application's documentation. The huma
 ```json
 {
   "application": "CyVideoLab",
-  "version": "0.2.1",
+  "version": "0.2.3",
   "entry": "Documentation.html",
   "manifest": "DocData/manifest.json",
   "defaultLocale": "en",
@@ -14,7 +14,8 @@ This file is for assistants working on the application's documentation. The huma
     "fr"
   ],
   "modules": [
-    "image"
+    "image",
+    "graph"
   ]
 }
 ```

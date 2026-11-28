@@ -122,7 +122,7 @@ void CaseStore::open(fs::path root) {
 void CaseStore::bind(const std::string& sha256) {
     if (!active_ || bound() || sha256.size() != 64 || root_.empty()) return;
     sha256_ = sha256;
-    folder_ = root_ / "cases" / sha256;
+    folder_ = root_ / sha256;
     std::error_code error;
     fs::create_directories(folder_, error);
     if (error) {

@@ -1,0 +1,424 @@
+{
+  "repository": "https://github.com/microsoft/fluentui-system-icons",
+  "revision": "a3de63245b4fa49c30e20d9838593a105affe774",
+  "sourceSha256": "dcbc53cef37733e7b872c9909aec4d09dab7583879ccebc6c8574236280f1efb",
+  "subsetSha256": "d255358358fecbb68c07e2a2f9daaab3a5588cf9574cf2e6d81dd8a3b32b3236",
+  "glyphs": {
+    "play": {
+      "cyui": "E768",
+      "fluent": "ic_fluent_play_20_regular"
+    },
+    "pause": {
+      "cyui": "E769",
+      "fluent": "ic_fluent_pause_20_regular"
+    },
+    "stop": {
+      "cyui": "E71A",
+      "fluent": "ic_fluent_stop_20_regular"
+    },
+    "record": {
+      "cyui": "E7C8",
+      "fluent": "ic_fluent_record_20_regular"
+    },
+    "add": {
+      "cyui": "E710",
+      "fluent": "ic_fluent_add_20_regular"
+    },
+    "remove": {
+      "cyui": "E738",
+      "fluent": "ic_fluent_subtract_20_regular"
+    },
+    "trash": {
+      "cyui": "E74D",
+      "fluent": "ic_fluent_delete_20_regular"
+    },
+    "settings": {
+      "cyui": "E713",
+      "fluent": "ic_fluent_settings_20_regular"
+    },
+    "search": {
+      "cyui": "E721",
+      "fluent": "ic_fluent_search_20_regular"
+    },
+    "folder": {
+      "cyui": "E8B7",
+      "fluent": "ic_fluent_folder_20_regular"
+    },
+    "openFile": {
+      "cyui": "E8E5",
+      "fluent": "ic_fluent_folder_open_20_regular"
+    },
+    "save": {
+      "cyui": "E74E",
+      "fluent": "ic_fluent_save_20_regular"
+    },
+    "undo": {
+      "cyui": "E7A7",
+      "fluent": "ic_fluent_arrow_undo_20_regular"
+    },
+    "redo": {
+      "cyui": "E7A6",
+      "fluent": "ic_fluent_arrow_redo_20_regular"
+    },
+    "volume": {
+      "cyui": "E767",
+      "fluent": "ic_fluent_speaker_2_20_regular"
+    },
+    "mute": {
+      "cyui": "E74F",
+      "fluent": "ic_fluent_speaker_off_20_regular"
+    },
+    "edit": {
+      "cyui": "E70F",
+      "fluent": "ic_fluent_edit_20_regular"
+    },
+    "close": {
+      "cyui": "E711",
+      "fluent": "ic_fluent_dismiss_20_regular"
+    },
+    "check": {
+      "cyui": "E73E",
+      "fluent": "ic_fluent_checkmark_20_regular"
+    },
+    "chevronDown": {
+      "cyui": "E70D",
+      "fluent": "ic_fluent_chevron_down_20_regular"
+    },
+    "chevronUp": {
+      "cyui": "E70E",
+      "fluent": "ic_fluent_chevron_up_20_regular"
+    },
+    "chevronLeft": {
+      "cyui": "E76B",
+      "fluent": "ic_fluent_chevron_left_20_regular"
+    },
+    "chevronRight": {
+      "cyui": "E76C",
+      "fluent": "ic_fluent_chevron_right_20_regular"
+    },
+    "more": {
+      "cyui": "E712",
+      "fluent": "ic_fluent_more_horizontal_20_regular"
+    },
+    "refresh": {
+      "cyui": "E72C",
+      "fluent": "ic_fluent_arrow_clockwise_20_regular"
+    },
+    "zoomIn": {
+      "cyui": "E8A3",
+      "fluent": "ic_fluent_zoom_in_20_regular"
+    },
+    "zoomOut": {
+      "cyui": "E71F",
+      "fluent": "ic_fluent_zoom_out_20_regular"
+    },
+    "pin": {
+      "cyui": "E718",
+      "fluent": "ic_fluent_pin_20_regular"
+    },
+    "link": {
+      "cyui": "E71B",
+      "fluent": "ic_fluent_link_20_regular"
+    },
+    "lock": {
+      "cyui": "E72E",
+      "fluent": "ic_fluent_lock_closed_20_regular"
+    },
+    "filter": {
+      "cyui": "E71C",
+      "fluent": "ic_fluent_filter_20_regular"
+    },
+    "loop": {
+      "cyui": "E8EE",
+      "fluent": "ic_fluent_arrow_repeat_all_20_regular"
+    },
+    "microphone": {
+      "cyui": "E720",
+      "fluent": "ic_fluent_mic_20_regular"
+    },
+    "headphone": {
+      "cyui": "E7F6",
+      "fluent": "ic_fluent_headphones_20_regular"
+    },
+    "audio": {
+      "cyui": "E8D6",
+      "fluent": "ic_fluent_music_note_2_20_regular"
+    },
+    "note": {
+      "cyui": "EC4F",
+      "fluent": "ic_fluent_music_note_1_20_regular"
+    },
+    "equalizer": {
+      "cyui": "E9E9",
+      "fluent": "ic_fluent_options_20_regular"
+    },
+    "library": {
+      "cyui": "E8F1",
+      "fluent": "ic_fluent_library_20_regular"
+    },
+    "tag": {
+      "cyui": "E8EC",
+      "fluent": "ic_fluent_tag_20_regular"
+    },
+    "star": {
+      "cyui": "E734",
+      "fluent": "ic_fluent_star_20_regular"
+    },
+    "starFill": {
+      "cyui": "E735",
+      "fluent": "ic_fluent_star_20_regular"
+    },
+    "view": {
+      "cyui": "E890",
+      "fluent": "ic_fluent_eye_20_regular"
+    },
+    "copy": {
+      "cyui": "E8C8",
+      "fluent": "ic_fluent_copy_20_regular"
+    },
+    "paste": {
+      "cyui": "E77F",
+      "fluent": "ic_fluent_clipboard_paste_20_regular"
+    },
+    "cut": {
+      "cyui": "E8C6",
+      "fluent": "ic_fluent_cut_20_regular"
+    },
+    "importFile": {
+      "cyui": "E8B5",
+      "fluent": "ic_fluent_arrow_import_20_regular"
+    },
+    "exportFile": {
+      "cyui": "EDE1",
+      "fluent": "ic_fluent_arrow_export_20_regular"
+    },
+    "power": {
+      "cyui": "E7E8",
+      "fluent": "ic_fluent_power_20_regular"
+    },
+    "info": {
+      "cyui": "E946",
+      "fluent": "ic_fluent_info_20_regular"
+    },
+    "warning": {
+      "cyui": "E7BA",
+      "fluent": "ic_fluent_warning_20_regular"
+    },
+    "grid": {
+      "cyui": "F0E2",
+      "fluent": "ic_fluent_grid_20_regular"
+    },
+    "ruler": {
+      "cyui": "ED5E",
+      "fluent": "ic_fluent_ruler_20_regular"
+    },
+    "connect": {
+      "cyui": "E703",
+      "fluent": "ic_fluent_plug_connected_20_regular"
+    },
+    "shuffle": {
+      "cyui": "E8B1",
+      "fluent": "ic_fluent_arrow_shuffle_20_regular"
+    },
+    "back": {
+      "cyui": "E72B",
+      "fluent": "ic_fluent_arrow_left_20_regular"
+    },
+    "forward": {
+      "cyui": "E72A",
+      "fluent": "ic_fluent_arrow_right_20_regular"
+    },
+    "previous": {
+      "cyui": "E892",
+      "fluent": "ic_fluent_previous_20_regular"
+    },
+    "next": {
+      "cyui": "E893",
+      "fluent": "ic_fluent_next_20_regular"
+    },
+    "sync": {
+      "cyui": "E895",
+      "fluent": "ic_fluent_arrow_sync_20_regular"
+    },
+    "dockLeft": {
+      "cyui": "E90C",
+      "fluent": "ic_fluent_panel_left_20_regular"
+    },
+    "newWindow": {
+      "cyui": "E8A7",
+      "fluent": "ic_fluent_open_20_regular"
+    },
+    "backToWindow": {
+      "cyui": "E73F",
+      "fluent": "ic_fluent_arrow_minimize_20_regular"
+    },
+    "dockRight": {
+      "cyui": "E90D",
+      "fluent": "ic_fluent_panel_right_20_regular"
+    },
+    "dockBottom": {
+      "cyui": "E90E",
+      "fluent": "ic_fluent_panel_bottom_20_regular"
+    },
+    "fullScreen": {
+      "cyui": "E740",
+      "fluent": "ic_fluent_full_screen_maximize_20_regular"
+    },
+    "menu": {
+      "cyui": "E700",
+      "fluent": "ic_fluent_navigation_20_regular"
+    },
+    "touch": {
+      "cyui": "E815",
+      "fluent": "ic_fluent_hand_draw_20_regular"
+    },
+    "crop": {
+      "cyui": "E7A8",
+      "fluent": "ic_fluent_crop_20_regular"
+    },
+    "trim": {
+      "cyui": "E78A",
+      "fluent": "ic_fluent_cut_20_regular"
+    },
+    "download": {
+      "cyui": "E896",
+      "fluent": "ic_fluent_arrow_download_20_regular"
+    },
+    "presets": {
+      "cyui": "E8FD",
+      "fluent": "ic_fluent_options_20_regular"
+    },
+    "keyboard": {
+      "cyui": "E765",
+      "fluent": "ic_fluent_keyboard_20_regular"
+    },
+    "lightbulb": {
+      "cyui": "E82F",
+      "fluent": "ic_fluent_lightbulb_20_regular"
+    },
+    "home": {
+      "cyui": "E80F",
+      "fluent": "ic_fluent_home_20_regular"
+    },
+    "globe": {
+      "cyui": "E774",
+      "fluent": "ic_fluent_globe_20_regular"
+    },
+    "people": {
+      "cyui": "E716",
+      "fluent": "ic_fluent_people_20_regular"
+    },
+    "contact": {
+      "cyui": "E77B",
+      "fluent": "ic_fluent_person_20_regular"
+    },
+    "mail": {
+      "cyui": "E715",
+      "fluent": "ic_fluent_mail_20_regular"
+    },
+    "calendar": {
+      "cyui": "E787",
+      "fluent": "ic_fluent_calendar_20_regular"
+    },
+    "clock": {
+      "cyui": "E823",
+      "fluent": "ic_fluent_clock_20_regular"
+    },
+    "cloud": {
+      "cyui": "E753",
+      "fluent": "ic_fluent_cloud_20_regular"
+    },
+    "upload": {
+      "cyui": "E898",
+      "fluent": "ic_fluent_arrow_upload_20_regular"
+    },
+    "sort": {
+      "cyui": "E8CB",
+      "fluent": "ic_fluent_arrow_sort_20_regular"
+    },
+    "viewAll": {
+      "cyui": "E8A9",
+      "fluent": "ic_fluent_apps_list_20_regular"
+    },
+    "hide": {
+      "cyui": "ED1A",
+      "fluent": "ic_fluent_eye_off_20_regular"
+    },
+    "error": {
+      "cyui": "E783",
+      "fluent": "ic_fluent_error_circle_20_regular"
+    },
+    "help": {
+      "cyui": "E897",
+      "fluent": "ic_fluent_question_20_regular"
+    },
+    "brightness": {
+      "cyui": "E706",
+      "fluent": "ic_fluent_brightness_high_20_regular"
+    },
+    "colour": {
+      "cyui": "E790",
+      "fluent": "ic_fluent_color_20_regular"
+    },
+    "flag": {
+      "cyui": "E7C1",
+      "fluent": "ic_fluent_flag_20_regular"
+    },
+    "heart": {
+      "cyui": "EB51",
+      "fluent": "ic_fluent_heart_20_regular"
+    },
+    "bug": {
+      "cyui": "EBE8",
+      "fluent": "ic_fluent_bug_20_regular"
+    },
+    "repair": {
+      "cyui": "E90F",
+      "fluent": "ic_fluent_wrench_20_regular"
+    },
+    "document": {
+      "cyui": "E8A5",
+      "fluent": "ic_fluent_document_20_regular"
+    },
+    "code": {
+      "cyui": "E943",
+      "fluent": "ic_fluent_code_20_regular"
+    },
+    "photo": {
+      "cyui": "EB9F",
+      "fluent": "ic_fluent_image_20_regular"
+    },
+    "camera": {
+      "cyui": "E722",
+      "fluent": "ic_fluent_camera_20_regular"
+    },
+    "video": {
+      "cyui": "E714",
+      "fluent": "ic_fluent_video_20_regular"
+    },
+    "send": {
+      "cyui": "E724",
+      "fluent": "ic_fluent_send_20_regular"
+    },
+    "share": {
+      "cyui": "E72D",
+      "fluent": "ic_fluent_share_20_regular"
+    },
+    "rename": {
+      "cyui": "E8AC",
+      "fluent": "ic_fluent_rename_20_regular"
+    },
+    "tiles": {
+      "cyui": "ECA5",
+      "fluent": "ic_fluent_apps_20_regular"
+    },
+    "list": {
+      "cyui": "EA37",
+      "fluent": "ic_fluent_text_bullet_list_ltr_20_regular"
+    },
+    "statusCircle": {
+      "cyui": "EA3B",
+      "fluent": "ic_fluent_circle_20_regular"
+    }
+  }
+}
