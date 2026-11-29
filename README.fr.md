@@ -45,6 +45,10 @@ Installez [CyModelHub](https://github.com/MrMybal/CyModelHub/releases/latest), p
 
 Le setup CyInstaller installe l’application Windows x64 pour l’utilisateur courant. À partir d’une copie portable, lancez le setup vers un dossier vide. Les préférences et les dossiers d’enquête restent dans `%APPDATA%\CyberAlien\CyVideoLab`. Dans l’application installée, ouvrez **Aide → Rechercher des mises à jour…**. Enregistrez un rapport d’analyse ouvert avant d’accepter la mise à jour. En cas de moteur ou d’enregistrement manquant, réparez l’installation avec le setup de confiance.
 
+Le dossier proposé est `%LOCALAPPDATA%\Programs\CyVideoLab` sous Windows et `~/.local/opt/CyVideoLab` avec le `.run` Linux. Le nom affiché et les raccourcis restent **CyVideoLab**. Choisissez un autre dossier dans l’assistant si nécessaire, avec les permissions d’écriture requises ; Program Files n’est pas imposé. Le `.deb` conserve son emplacement système fixe `/opt/mrmybal.cyvideolab` ; utilisez le `.run` pour choisir l’emplacement.
+
+Un nouveau chemin par défaut ne déplace pas une installation existante. Pour changer le dossier d’une installation gérée, fermez l’application, sauvegardez ses données hors du dossier du programme, désinstallez avec le moteur de cette copie en conservant les données, puis réinstallez dans le dossier choisi et vide. Vérifiez les réglages et un dossier d’enquête avant de retirer la sauvegarde. Ne renommez pas le dossier installé et ne réécrivez pas les reçus ni le registre. Une destination occupée doit être libérée par la procédure de désinstallation appropriée, sans ajouter de suffixe au nom du produit. Voir le [dépannage](Documentation/Documentation.html#/fr/troubleshooting/updates).
+
 | Modèle de détection | Taille approximative | Licence | Utilisation |
 | --- | --- | --- | --- |
 | YuNet | 233 ko | [MIT](https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE) | Suivi des visages |
@@ -53,7 +57,7 @@ Le setup CyInstaller installe l’application Windows x64 pour l’utilisateur c
 
 ## Téléchargements et mises à jour
 
-Le [dépôt de releases](https://github.com/MrMybal/CyVideoLAB/releases/tag/v0.2.3) reste privé : le téléchargement initial nécessite un compte GitHub autorisé. Les installateurs hors ligne et les portables fonctionnent sans connexion GitHub une fois téléchargés. Les recherches et téléchargements de mises à jour intégrés nécessitent des assets accessibles sans authentification ; ils restent indisponibles tant que le dépôt est privé. Aucun jeton n’est embarqué.
+Le [dépôt de releases](https://github.com/MrMybal/CyVideoLAB/releases/tag/v0.2.3) est public : les assets sont lisibles sans connexion GitHub, comme l’exigent les recherches et téléchargements de mises à jour intégrés. Les installateurs hors ligne et les portables fonctionnent aussi après téléchargement. Si l’accès devient privé, les mises à jour en ligne seront indisponibles et les téléchargements initiaux exigeront un compte autorisé. Aucun jeton n’est embarqué.
 
 | Plateforme | Installation | Portable |
 | --- | --- | --- |
@@ -102,6 +106,8 @@ cmake --install build/desktop --component Desktop --prefix build/standalone
 Pour un dossier Windows portable, renseignez `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` et `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` avec les dossiers des DLL et leurs notices. La machine cible utilise le runtime Visual C++ correspondant. L’installation `Desktop` inclut `Documentation/Documentation.html`, accessible aussi par **Aide** ou F1.
 
 Pour produire les paquets, utilisez les deux exécutables de la release CyInstaller 0.1.0 épinglée dans [.cyinstaller/engine.json](.cyinstaller/engine.json). Vérifiez le SHA-256 de l’archive avant de l’extraire et de lancer le moteur. Le manifeste choisit explicitement `signing.mode: github` ; aucune clé ni commande de signature n’est nécessaire.
+
+Le manifeste suit les [consignes d’intégration actualisées](https://github.com/MrMybal/CyInstaller/blob/d0d6ae28e4cbcf3139e97bcb7a42d1e33fa17e79/Documentation/DocData/guides/CYINSTALLER-INTEGRATION.fr.md) : `app.name: CyVideoLab`, `install.default_dir: "{programs}/{app.name}"` et `install.allow_custom_dir: true`. Le parent personnel est conservé. Pour une correction de paquetage sans changement applicatif, réutilisez le payload vérifié de la release avec `cyinstall release --app-dir`, actualisez seulement les ressources concernées et régénérez les manifestes et empreintes ; ne recompilez ni ne changez la version des exécutables.
 
 ```powershell
 $engine = 'C:/tools/CyInstaller/cyinstall.exe'

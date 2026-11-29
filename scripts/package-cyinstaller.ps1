@@ -36,6 +36,11 @@ if ($cache -notmatch "(?m)^CMAKE_PROJECT_VERSION:STATIC=$([regex]::Escape($versi
 }
 $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $projectRoot '.cyinstaller/cyinstaller.json.in') | ConvertFrom-Json
 if ($manifest.signing.mode -ne 'github') { throw 'This distribution requires explicit signing.mode: github.' }
+if ($manifest.app.name -ne 'CyVideoLab' -or
+    $manifest.install.default_dir -ne '{programs}/{app.name}' -or
+    $manifest.install.allow_custom_dir -ne $true) {
+    throw 'Keep the CyVideoLab product name, its user Programs parent and a selectable installation directory.'
+}
 $manifest.platforms.PSObject.Properties.Remove('linux')
 $manifest.PSObject.Properties.Remove('linux_packages')
 $manifest.portable.PSObject.Properties.Remove('linux')

@@ -6,7 +6,7 @@ section: Developer reference
 order: 10
 previous:
 next: integration#library
-revision: 5
+revision: 6
 ---
 
 ## Dependencies {#dependencies}
@@ -51,5 +51,7 @@ Run `cyvideolab_validation` from its build or installation directory, or put tha
 Use the CyInstaller 0.1.0 release and engine SHA-256 hashes recorded in `.cyinstaller/engine.json`. Verify the downloaded archive before running it. The application manifest uses `signing.mode: github` explicitly, and keeps its permanent ID and installed/portable data paths. No signing key, external verifier or GitHub Actions job is needed.
 
 Run `scripts/package-cyinstaller.ps1` on Windows and `scripts/package-cyinstaller-linux.sh` in Linux/WSL after building and testing the desktop. The Linux script creates `.run`, `.deb` and portable outputs; Debian uses per-user XDG configuration with the local engine under `/opt/mrmybal.cyvideolab`. It adds no publisher APT repository. Assemble both outputs using `scripts/assemble-cyinstaller-release.py`. The repository README provides complete commands.
+
+Keep `app.name: CyVideoLab`, `install.default_dir: "{programs}/{app.name}"` and `install.allow_custom_dir: true`. The existing user installation parent and data paths remain stable. Shortcuts and uninstall display names use the product name. A packaging correction can reuse the verified release payload with `cyinstall release --app-dir`; update affected resources and regenerate the complete asset set without rebuilding or changing the application version.
 
 Publish the complete generated folder: application manifest, `update.json`, SHA-256 list, per-platform engines, update payloads, complete `*-portable.zip`, `*-portable-payload.zip` and installers. GitHub mode produces no `.sig`. Keep the configured repository's visibility; while private, distribute the offline artifacts through authenticated downloads and describe the [online update limitation](doc:troubleshooting#updates).

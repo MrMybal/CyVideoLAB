@@ -7,7 +7,7 @@ order: 6
 parent: overview
 previous: assistant
 next:
-revision: 2
+revision: 3
 ---
 
 ## The video or application does not open {#opening}
@@ -51,8 +51,10 @@ If **F1** cannot find the manual, check the installed `Documentation` folder or 
 
 Save your analysis report and finish current operations before accepting an update from **Help → Check for updates** or `CyInstallerUpdate`. The local engine in this installation or portable copy checks and prepares the files before asking the application to close. Case files are saved during normal closure. A portable keeps its data and updater after moving the whole folder; a different copy remains independent.
 
-Version 0.2.3 explicitly uses GitHub mode: repository access over HTTPS and SHA-256 asset checks, without a cryptographic release signature. The configured repository is private. Download the offline installer or full portable with an authorized GitHub account; built-in online checks/downloads require publicly readable assets and remain unavailable while it is private. A failed check does not mean the application is up to date.
+Version 0.2.3 explicitly uses GitHub mode: repository access over HTTPS and SHA-256 asset checks, without a cryptographic release signature. The configured repository is public, so offline installers, full portables and update assets are readable without a GitHub login. Built-in online checks/downloads require that public access; if the repository becomes private, use authenticated downloads of offline packages. A failed check does not mean the application is up to date.
 
 If an asset fails its hash check, stop and download the complete trusted release again. Do not disable verification. When a previous managed version is available, use CyInstaller's rollback operation from this copy; it retains one previous version and preserves declared user data. Debian package changes use APT with the verified local `.deb`, without adding a publisher APT source.
+
+Changing the default folder does not relocate an existing installation. To move a managed installation, close the app, back up settings and cases outside the program folder, uninstall through that copy’s engine while keeping data, then reinstall into the chosen empty folder. Check the retained settings and a case before deleting the backup. Do not rename the installed folder or rewrite receipts or registry entries. If the destination is occupied, use the appropriate uninstall procedure; do not add an installer suffix to the product name. Portable copies keep their separate whole-folder move behavior.
 
 An installation or portable already trusting Ed25519 or a root authority refuses an ordinary update to GitHub mode. The locally prepared 0.2.2 packages used Ed25519; they were not a published GitHub release. Keep a separate data backup. For a portable, extract the new archive in a distinct folder and transfer `UserData` only. For an installed copy, uninstall with data retention, then install the trusted 0.2.3 offline setup into an empty folder. Preserve the existing profile; do not copy `_cyinstall`, fabricate a receipt or edit trust to bypass the refusal.

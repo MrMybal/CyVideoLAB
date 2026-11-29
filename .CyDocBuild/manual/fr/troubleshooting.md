@@ -7,7 +7,7 @@ order: 6
 parent: overview
 previous: assistant
 next:
-sourceRevision: 2
+sourceRevision: 3
 ---
 
 ## La vidéo ou l’application ne s’ouvre pas {#opening}
@@ -51,8 +51,10 @@ Si **F1** ne trouve pas le manuel, vérifiez le dossier `Documentation` install�
 
 Enregistrez le rapport d’analyse et terminez les opérations avant d’accepter une mise à jour par **Aide → Rechercher des mises à jour** ou `CyInstallerUpdate`. Le moteur local de cette installation ou copie portable vérifie et prépare les fichiers avant de demander la fermeture. Les dossiers sont enregistrés lors de la fermeture normale. Une copie portable garde ses données et son updater après déplacement de tout le dossier ; les autres copies restent indépendantes.
 
-La version 0.2.3 choisit explicitement le mode GitHub : dépôt accessible par HTTPS et vérifications SHA-256, sans signature cryptographique de release. Le dépôt configuré est privé. Téléchargez le setup hors ligne ou le portable complet avec un compte GitHub autorisé ; les recherches/téléchargements de mises à jour intégrés exigent des assets publics et restent indisponibles tant qu’il est privé. Un échec de recherche ne signifie pas que l’application est à jour.
+La version 0.2.3 choisit explicitement le mode GitHub : dépôt accessible par HTTPS et vérifications SHA-256, sans signature cryptographique de release. Le dépôt configuré est public : les installateurs hors ligne, portables complets et assets de mise à jour sont lisibles sans connexion GitHub. Les recherches/téléchargements intégrés exigent cet accès public ; si le dépôt devient privé, utilisez les téléchargements authentifiés des paquets hors ligne. Un échec de recherche ne signifie pas que l’application est à jour.
 
 Si une empreinte de fichier ne correspond pas, arrêtez et téléchargez de nouveau la release complète de confiance. Ne désactivez pas la vérification. Lorsqu’une version gérée précédente est disponible, utilisez le retour arrière CyInstaller de cette copie ; il conserve une version précédente et les données utilisateur déclarées. Les changements de paquet Debian utilisent APT avec le `.deb` local vérifié, sans ajouter de dépôt APT éditeur.
+
+Changer le dossier par défaut ne déplace pas une installation existante. Pour déplacer une installation gérée, fermez l’application, sauvegardez les réglages et dossiers d’enquête hors du dossier du programme, désinstallez avec le moteur de cette copie en conservant les données, puis réinstallez dans le dossier choisi et vide. Vérifiez les réglages conservés et un dossier avant de retirer la sauvegarde. Ne renommez pas le dossier installé et ne réécrivez ni reçus ni registre. Si la destination est occupée, utilisez la procédure de désinstallation appropriée ; n’ajoutez pas de suffixe d’installeur au nom du produit. Les copies portables conservent leur déplacement distinct par dossier complet.
 
 Une installation ou copie portable faisant déjà confiance à Ed25519 ou à une autorité racine refuse une mise à jour ordinaire vers le mode GitHub. Les paquets 0.2.2 préparés localement utilisaient Ed25519 ; ils n’ont pas été publiés comme release GitHub. Conservez une sauvegarde séparée des données. Pour un portable, extrayez la nouvelle archive dans un dossier distinct et transférez seulement `UserData`. Pour une copie installée, désinstallez en conservant les données, puis installez le setup hors ligne 0.2.3 de confiance dans un dossier vide. Gardez le profil existant ; ne recopiez pas `_cyinstall`, ne fabriquez pas de reçu et ne modifiez pas la confiance pour contourner le refus.

@@ -42,6 +42,10 @@ source, target = map(Path, sys.argv[1:])
 manifest = json.loads(source.read_text(encoding="utf-8"))
 if manifest.get("signing") != {"mode": "github"}:
     raise SystemExit("This distribution requires explicit signing.mode: github.")
+if (manifest['app']['name'] != 'CyVideoLab' or
+        manifest['install'].get('default_dir') != '{programs}/{app.name}' or
+        manifest['install'].get('allow_custom_dir') is not True):
+    raise SystemExit('Keep the CyVideoLab product name, its user Programs parent and a selectable installation directory.')
 platform = manifest["platforms"]["linux"]
 manifest["platforms"] = {"linux": platform}
 manifest["portable"].pop("windows", None)

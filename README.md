@@ -45,6 +45,10 @@ Install [CyModelHub](https://github.com/MrMybal/CyModelHub/releases/latest), the
 
 The CyInstaller setup installs the Windows x64 app for the current user. To move from a portable copy, run setup into an empty folder. Preferences and investigation cases stay in `%APPDATA%\CyberAlien\CyVideoLab`. In the installed app, choose **Help → Check for updates…**. Save any open analysis report before accepting an update. If the engine or registration is missing, repair the installation using your trusted setup.
 
+The proposed folder is `%LOCALAPPDATA%\Programs\CyVideoLab` on Windows and `~/.local/opt/CyVideoLab` with the Linux `.run`. Display names and shortcuts remain **CyVideoLab**. Choose another folder in the wizard when needed, with the required write permissions; Program Files is not mandatory. The `.deb` keeps its fixed system location `/opt/mrmybal.cyvideolab`; use the `.run` to select a location.
+
+A new default path does not move an existing installation. To change a managed installation's folder, close the app, back up its data outside the program folder, uninstall using that copy's engine while keeping data, then reinstall into the chosen empty folder. Check settings and an investigation case before removing the backup. Do not rename the installed folder or rewrite receipts or registry entries. Free an occupied destination through the appropriate uninstall procedure instead of adding a suffix to the product name. See [troubleshooting](Documentation/Documentation.html#/en/troubleshooting/updates).
+
 | Detector model | Approximate size | License | Use |
 | --- | --- | --- | --- |
 | YuNet | 233 kB | [MIT](https://github.com/opencv/opencv_zoo/blob/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/LICENSE) | Face tracking |
@@ -53,7 +57,7 @@ The CyInstaller setup installs the Windows x64 app for the current user. To move
 
 ## Downloads and updates
 
-The [release repository](https://github.com/MrMybal/CyVideoLAB/releases/tag/v0.2.3) remains private: the initial download needs an authorized GitHub account. Offline installers and portables work without a GitHub login after download. Integrated update checks and downloads need assets readable without authentication; they remain unavailable while the repository is private. No token is bundled.
+The [release repository](https://github.com/MrMybal/CyVideoLAB/releases/tag/v0.2.3) is public: assets are readable without a GitHub login, as required by the integrated update checks and downloads. Offline installers and portables also work after download. If access becomes private, online updates will be unavailable and initial downloads will require an authorized account. No token is bundled.
 
 | Platform | Installation | Portable |
 | --- | --- | --- |
@@ -102,6 +106,8 @@ cmake --install build/desktop --component Desktop --prefix build/standalone
 For a portable Windows folder, configure `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` and `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` with the runtime DLL folders and their notices. The target machine needs the matching Visual C++ runtime. The `Desktop` installation includes `Documentation/Documentation.html`, also available from **Help** or F1.
 
 Use the matching executables from the CyInstaller 0.1.0 release pinned in [.cyinstaller/engine.json](.cyinstaller/engine.json). Verify the archive SHA-256 before extracting or running the engine. The manifest explicitly selects `signing.mode: github`; no key or signing command is needed.
+
+The manifest follows the [updated integration instructions](https://github.com/MrMybal/CyInstaller/blob/d0d6ae28e4cbcf3139e97bcb7a42d1e33fa17e79/Documentation/DocData/guides/CYINSTALLER-INTEGRATION.md): `app.name: CyVideoLab`, `install.default_dir: "{programs}/{app.name}"` and `install.allow_custom_dir: true`. The existing user installation parent is preserved. For packaging corrections without application changes, reuse the verified release payload with `cyinstall release --app-dir`, update only affected resources, then regenerate manifests and hashes; do not rebuild or change the executable version.
 
 ```powershell
 $engine = 'C:/tools/CyInstaller/cyinstall.exe'

@@ -7,12 +7,14 @@ order: 1
 parent: overview
 previous: overview#getting-started
 next: reports#timeline
-revision: 2
+revision: 3
 ---
 
 ## Install and open the application {#installation}
 
-Download the 0.2.3 package for your platform from the application's GitHub release using an authorized account. Windows uses the `.exe` setup. On Ubuntu 24.04 x64, use the `.run` for a user installation (`chmod +x` then run it), or `sudo apt install ./CyVideoLab-0.2.3-linux-x64.deb` for a machine-wide installation. The Debian package adds no publisher APT source.
+Download the 0.2.3 package for your platform from the application's public GitHub release. Windows uses the `.exe` setup. On Ubuntu 24.04 x64, use the `.run` for a user installation (`chmod +x` then run it), or `sudo apt install ./CyVideoLab-0.2.3-linux-x64.deb` for a machine-wide installation. The Debian package adds no publisher APT source.
+
+The Windows setup proposes `%LOCALAPPDATA%\Programs\CyVideoLab`; the Linux `.run` proposes `~/.local/opt/CyVideoLab`. Both keep the name **CyVideoLab** and let you select another writable folder. Program Files is not required. The `.deb` uses the fixed system location `/opt/mrmybal.cyvideolab`; choose the `.run` if you need a custom location.
 
 For a portable, extract the entire `*-portable.zip`, then launch `bin/cyvideolab_desktop` (`.exe` on Windows). Keep `UserData`, `_cyinstall` and `CyInstallerUpdate` with this copy when moving it. The `*-portable-payload.zip` file is for updates, not the initial launch.
 

@@ -6,7 +6,7 @@ section: Référence développeur
 order: 10
 previous:
 next: integration#library
-sourceRevision: 5
+sourceRevision: 6
 ---
 
 ## Dépendances {#dependencies}
@@ -51,5 +51,7 @@ Lancez `cyvideolab_validation` depuis son dossier de compilation ou d’installa
 Utilisez la release CyInstaller 0.1.0 et les SHA-256 des moteurs indiqués dans `.cyinstaller/engine.json`. Vérifiez l’archive téléchargée avant de l’exécuter. Le manifeste choisit explicitement `signing.mode: github` et conserve l’identifiant permanent ainsi que les chemins des données installées/portables. Aucune clé de signature, vérification externe ni tâche GitHub Actions n’est nécessaire.
 
 Exécutez `scripts/package-cyinstaller.ps1` sous Windows et `scripts/package-cyinstaller-linux.sh` dans Linux/WSL après compilation et tests. Le script Linux produit `.run`, `.deb` et portable ; Debian utilise la configuration XDG par utilisateur et le moteur local sous `/opt/mrmybal.cyvideolab`. Il n’ajoute aucun dépôt APT éditeur. Assemblez les deux sorties avec `scripts/assemble-cyinstaller-release.py`. Le README du dépôt fournit les commandes complètes.
+
+Gardez `app.name: CyVideoLab`, `install.default_dir: "{programs}/{app.name}"` et `install.allow_custom_dir: true`. Le parent personnel existant et les chemins des données restent stables. Les raccourcis et noms de désinstallation utilisent le nom du produit. Une correction de paquetage peut réutiliser le payload vérifié de la release avec `cyinstall release --app-dir` : actualisez les ressources concernées et régénérez l’ensemble des livrables sans recompiler ni changer la version de l’application.
 
 Publiez tout le dossier généré : manifeste applicatif, `update.json`, liste SHA-256, moteurs de chaque plateforme, payloads de mise à jour, `*-portable.zip` complets, `*-portable-payload.zip` et installateurs. Le mode GitHub ne produit pas de `.sig`. Conservez la visibilité du dépôt configuré ; tant qu’il est privé, distribuez les fichiers hors ligne par téléchargement authentifié et décrivez la [limite des mises à jour en ligne](doc:troubleshooting#updates).

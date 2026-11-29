@@ -32,7 +32,7 @@
       "user"
     ],
     "default_scope": "user",
-    "default_dir": "{programs}/CyVideoLab",
+    "default_dir": "{programs}/{app.name}",
     "allow_custom_dir": true
   },
   "portable": {

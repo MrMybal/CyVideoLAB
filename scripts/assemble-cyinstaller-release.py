@@ -60,6 +60,10 @@ def main():
     manifest = json.loads((root / '.cyinstaller/cyinstaller.json.in').read_text(encoding='utf-8'))
     if manifest.get('signing') != {'mode': 'github'}:
         parser.error('This distribution requires explicit signing.mode: github.')
+    if (manifest['app']['name'] != 'CyVideoLab' or
+            manifest['install'].get('default_dir') != '{programs}/{app.name}' or
+            manifest['install'].get('allow_custom_dir') is not True):
+        parser.error('Keep the CyVideoLab product name, its user Programs parent and a selectable installation directory.')
     common = output / 'cyinstaller.json'
     common.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     engine = str(args.engine.resolve(strict=True))
