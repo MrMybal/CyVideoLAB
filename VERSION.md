@@ -17,4 +17,4 @@ Desktop packages target Windows x64 and Ubuntu 24.04 x64 (glibc 2.39 or later). 
 
 ## Distribution and updates
 
-Windows `.exe`, Linux `.run` and `.deb`, and complete portable archives per system. CyInstaller explicitly uses GitHub mode, without a key or cryptographic release signature. The repository remains private: initial downloads need an authorized account, installers work offline, and online updates remain unavailable while assets require authentication. Earlier Ed25519 copies need the documented manual migration.
+Windows `.exe`, Linux `.run` and `.deb`, and complete portable archives per system. CyInstaller explicitly uses GitHub mode, without a key or cryptographic release signature. The repository is public: release assets and the online update source are readable without authentication. Installers also work offline. If access becomes private, online updates will be unavailable. Earlier Ed25519 copies need the documented manual migration.

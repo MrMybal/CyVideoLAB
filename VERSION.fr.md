@@ -17,4 +17,4 @@ Les paquets ciblent Windows x64 et Ubuntu 24.04 x64 (glibc 2.39 ou ultérieur). 
 
 ## Distribution et mises à jour
 
-Installateurs Windows `.exe`, Linux `.run` et `.deb`, et portables complets par système. La politique CyInstaller est explicitement GitHub, sans clé ni signature cryptographique de release. Le dépôt reste privé : téléchargement initial avec un compte autorisé, installateurs utilisables hors ligne et mises à jour en ligne indisponibles tant que les assets exigent une authentification. Les anciennes copies Ed25519 nécessitent la migration manuelle documentée.
+Installateurs Windows `.exe`, Linux `.run` et `.deb`, et portables complets par système. La politique CyInstaller est explicitement GitHub, sans clé ni signature cryptographique de release. Le dépôt est public : les assets et la source de mise à jour en ligne sont lisibles sans authentification. Les installateurs fonctionnent aussi hors ligne. Si l’accès devient privé, les mises à jour en ligne seront indisponibles. Les anciennes copies Ed25519 nécessitent la migration manuelle documentée.
