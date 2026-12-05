@@ -62,28 +62,48 @@ add_custom_command(TARGET cyvideolab_desktop POST_BUILD COMMAND "${CMAKE_COMMAND
 install(FILES reliability.json DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop)
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/Documentation/" DESTINATION Documentation COMPONENT Desktop)
 if(CYVIDEOLAB_MCP OR CYVIDEOLAB_CHAT)
-    set(cytools_version 0.14.1)
-    set(cymcp_version 0.7.2)
-    set(cymcp_revision e562c731a146d599e3404718ea8414bb5b96b66d)
-    find_package(CyToolsCommunication ${cytools_version} EXACT CONFIG REQUIRED)
-    set(sdk_components MCP Http)
+    set(cymcp_version 0.8.0)
+    set(cymcp_revision 721df76c33e49d7d7b05bb55dc388e2b2207184b)
+    set(sdk_components MCP Http Insight)
+    if(CYVIDEOLAB_CODE_MODE)
+        list(APPEND sdk_components CodeMode)
+    endif()
     if(CYVIDEOLAB_CHAT)
         list(APPEND sdk_components ChatUI)
     endif()
-    # Core resolves the transport package. Request the extra components from that
-    # same installation, where ChatUI can attach to the application's CyUI targets.
-    find_package(CyMCPSDK ${cymcp_version} EXACT CONFIG REQUIRED
-        COMPONENTS ${sdk_components} PATHS "${CyMCPSDK_DIR}" NO_DEFAULT_PATH)
+    # Both transports already use the SDK directly. No additional communication
+    # DLL is needed; all components come from this same SDK installation.
+    find_package(CyMCPSDK ${cymcp_version} EXACT CONFIG REQUIRED COMPONENTS ${sdk_components})
 
+    add_library(cyvideolab_agent_tools STATIC agent_tools.cpp)
+    target_link_libraries(cyvideolab_agent_tools PUBLIC CyMCP::Core CyMCP::Insight)
+    target_compile_definitions(cyvideolab_agent_tools PUBLIC CYVIDEOLAB_CODE_MODE=$<BOOL:${CYVIDEOLAB_CODE_MODE}>
+        PRIVATE CYVIDEOLAB_DESKTOP_MANUAL_DIR="${desktop_manual_from_bin}")
+    if(CYVIDEOLAB_CODE_MODE)
+        target_link_libraries(cyvideolab_agent_tools PUBLIC CyMCP::CodeMode)
+    endif()
+    if(MSVC)
+        target_compile_options(cyvideolab_agent_tools PRIVATE /utf-8 /W4 /permissive-)
+    endif()
     target_sources(cyvideolab_desktop PRIVATE communication.cpp)
-    target_link_libraries(cyvideolab_desktop PRIVATE CyTools::Communication)
+    target_link_libraries(cyvideolab_desktop PRIVATE CyMCP::MCP CyMCP::Http cyvideolab_agent_tools)
     target_compile_definitions(cyvideolab_desktop PRIVATE
-        CYVIDEOLAB_CYTOOLS_VERSION="${cytools_version}" CYVIDEOLAB_CYMCP_REVISION="${cymcp_revision}")
-    if(WIN32)
-        add_custom_command(TARGET cyvideolab_desktop POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "$<TARGET_FILE:CyTools::Communication>" "$<TARGET_FILE_DIR:cyvideolab_desktop>")
-    elseif(APPLE)
+        CYVIDEOLAB_CYMCP_REVISION="${cymcp_revision}")
+    if(APPLE)
         set_property(TARGET cyvideolab_desktop APPEND PROPERTY INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
+    endif()
+    if(CyMCPSDK_INSIGHT_ENABLED)
+        get_target_property(insight_type CyInsightLib::CyInsightLib TYPE)
+        if(NOT insight_type STREQUAL "SHARED_LIBRARY")
+            message(FATAL_ERROR "CyVideoLab and its libraries require one shared CyInsightLib runtime")
+        endif()
+        if(WIN32)
+            add_custom_command(TARGET cyvideolab_desktop POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:CyInsightLib::CyInsightLib>" "$<TARGET_FILE_DIR:cyvideolab_desktop>" VERBATIM)
+        endif()
+        install(IMPORTED_RUNTIME_ARTIFACTS CyInsightLib::CyInsightLib
+            RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop
+            LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Desktop)
     endif()
 endif()
 if(CYVIDEOLAB_MCP)
@@ -92,6 +112,17 @@ endif()
 if(CYVIDEOLAB_CHAT)
     target_sources(cyvideolab_desktop PRIVATE assistant_chat.cpp)
     target_link_libraries(cyvideolab_desktop PRIVATE CyMCP::ChatUI)
+endif()
+
+if(CYVIDEOLAB_MCP OR CYVIDEOLAB_CHAT)
+    get_filename_component(cymcp_prefix "${CyMCPSDK_DIR}/../../.." ABSOLUTE)
+    set(sdk_licenses "${cymcp_prefix}/share/CyMCPSDK/licenses")
+    if(CYVIDEOLAB_CODE_MODE)
+        install(FILES "${sdk_licenses}/QuickJS-NG-MIT.txt" DESTINATION LICENCES COMPONENT Desktop)
+    endif()
+    if(CyMCPSDK_INSIGHT_ENABLED)
+        install(FILES "${sdk_licenses}/CyInsightLib-MIT.txt" DESTINATION LICENCES COMPONENT Desktop)
+    endif()
 endif()
 target_compile_definitions(cyvideolab_desktop PRIVATE CYVIDEOLAB_DESKTOP_MCP=$<BOOL:${CYVIDEOLAB_MCP}>)
 target_compile_definitions(cyvideolab_desktop PRIVATE CYVIDEOLAB_DESKTOP_CHAT=$<BOOL:${CYVIDEOLAB_CHAT}>)
@@ -149,14 +180,9 @@ install(FILES "${CYVIDEOLAB_CYUI_SOURCE_DIR}/examples/markdown/SDL-LICENSE.txt" 
 install(FILES "${PROJECT_SOURCE_DIR}/third_party/nlohmann/LICENSE.MIT" DESTINATION "${notices}" RENAME nlohmann-MIT.txt COMPONENT Desktop)
 install(FILES "${PROJECT_SOURCE_DIR}/third_party/picosha2/LICENSE" DESTINATION "${notices}" RENAME PicoSHA2-MIT.txt COMPONENT Desktop)
 if(CYVIDEOLAB_MCP OR CYVIDEOLAB_CHAT)
-    get_filename_component(cytools_prefix "${CyToolsCommunication_DIR}/../../.." ABSOLUTE)
-    find_path(CYVIDEOLAB_CYTOOLS_LICENSE_DIR CyToolsCore-MIT.txt
-        HINTS "${cytools_prefix}/share/licenses/CyToolsCommunication" NO_DEFAULT_PATH REQUIRED)
-    install(IMPORTED_RUNTIME_ARTIFACTS CyTools::Communication
-        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT Desktop
-        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Desktop)
-    install(DIRECTORY "${CYVIDEOLAB_CYTOOLS_LICENSE_DIR}/" DESTINATION LICENCES COMPONENT Desktop
-        PATTERN "SOURCES.txt" EXCLUDE)
+    install(FILES "${cymcp_prefix}/share/CyMCPSDK/LICENSE" DESTINATION LICENCES RENAME CyMCPSDK-MIT.txt COMPONENT Desktop)
+    install(FILES "${sdk_licenses}/nlohmann-MIT.txt" "${sdk_licenses}/httplib-MIT.txt"
+        "${sdk_licenses}/picosha2-MIT.txt" "${sdk_licenses}/curl-COPYING.txt" DESTINATION LICENCES COMPONENT Desktop)
     install(FILES "${PROJECT_SOURCE_DIR}/LICENCES/SOURCES.txt" DESTINATION LICENCES COMPONENT Desktop)
 endif()
 if(CYVIDEOLAB_CHAT)
@@ -181,7 +207,7 @@ endif()
 
 if(CYVIDEOLAB_TESTS AND CYVIDEOLAB_MCP AND CYVIDEOLAB_FFMPEG_EXECUTABLE)
     add_executable(cyvideolab_mcp_tests mcp_tests.cpp)
-    target_link_libraries(cyvideolab_mcp_tests PRIVATE CyTools::Communication)
+    target_link_libraries(cyvideolab_mcp_tests PRIVATE CyMCP::MCP)
     if(MINGW)
         target_link_options(cyvideolab_mcp_tests PRIVATE -municode)
     endif()
@@ -189,7 +215,8 @@ if(CYVIDEOLAB_TESTS AND CYVIDEOLAB_MCP AND CYVIDEOLAB_FFMPEG_EXECUTABLE)
     add_test(NAME cyvideolab.mcp COMMAND cyvideolab_mcp_tests "$<TARGET_FILE:cyvideolab_desktop>"
         "$<TARGET_FILE:cyvideolab_source_duration>" "${PROJECT_BINARY_DIR}/tests/media"
         "${CMAKE_CURRENT_BINARY_DIR}/mcp-test")
-    set_tests_properties(cyvideolab.mcp PROPERTIES FIXTURES_REQUIRED video_files TIMEOUT 50)
+    target_compile_definitions(cyvideolab_mcp_tests PRIVATE CYVIDEOLAB_CODE_MODE=$<BOOL:${CYVIDEOLAB_CODE_MODE}>)
+    set_tests_properties(cyvideolab.mcp PROPERTIES FIXTURES_REQUIRED video_files TIMEOUT 80)
 endif()
 
 if(CYVIDEOLAB_TESTS AND CYVIDEOLAB_CHAT AND CYVIDEOLAB_FFMPEG_EXECUTABLE)
@@ -200,11 +227,35 @@ if(CYVIDEOLAB_TESTS AND CYVIDEOLAB_CHAT AND CYVIDEOLAB_FFMPEG_EXECUTABLE)
             "$<TARGET_FILE:cyvideolab_desktop>" "$<TARGET_FILE:cyvideolab_source_duration>"
             "${PROJECT_BINARY_DIR}/tests/media/cut.mp4" "${CMAKE_CURRENT_BINARY_DIR}/chat-smoke")
         set_tests_properties(cyvideolab.chat PROPERTIES FIXTURES_REQUIRED video_files TIMEOUT 50)
+        if(CYVIDEOLAB_CODE_MODE)
+            add_test(NAME cyvideolab.chat_code_mode COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/chat_test.py"
+                "$<TARGET_FILE:cyvideolab_desktop>" "$<TARGET_FILE:cyvideolab_source_duration>"
+                "${PROJECT_BINARY_DIR}/tests/media/cut.mp4" "${CMAKE_CURRENT_BINARY_DIR}/chat-code-smoke" --code-mode)
+            set_tests_properties(cyvideolab.chat_code_mode PROPERTIES FIXTURES_REQUIRED video_files TIMEOUT 50)
+        endif()
     endif()
 endif()
 
 if(CYVIDEOLAB_TESTS)
-    foreach(test_name IN ITEMS cyvideolab.desktop cyvideolab.mcp cyvideolab.chat)
+    if(TARGET cyvideolab_agent_tools)
+        add_executable(cyvideolab_agent_tools_tests agent_tools_tests.cpp)
+        target_link_libraries(cyvideolab_agent_tools_tests PRIVATE cyvideolab_agent_tools)
+        if(MSVC)
+            target_compile_options(cyvideolab_agent_tools_tests PRIVATE /utf-8)
+        endif()
+        add_test(NAME cyvideolab.agent_tools COMMAND cyvideolab_agent_tools_tests "${CMAKE_CURRENT_BINARY_DIR}/agent-tools-test")
+        add_executable(cyvideolab_insight_tests insight_tests.cpp)
+        target_link_libraries(cyvideolab_insight_tests PRIVATE cyvideolab_agent_tools)
+        if(CyMCPSDK_INSIGHT_ENABLED)
+            target_link_libraries(cyvideolab_insight_tests PRIVATE CyInsightLib::Trace)
+        endif()
+        add_test(NAME cyvideolab.insight COMMAND cyvideolab_insight_tests "${CMAKE_CURRENT_BINARY_DIR}/integration.cytrace")
+        if(WIN32 AND CyMCPSDK_INSIGHT_ENABLED)
+            add_custom_command(TARGET cyvideolab_agent_tools_tests POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:CyInsightLib::CyInsightLib>" "$<TARGET_FILE_DIR:cyvideolab_agent_tools_tests>" VERBATIM)
+        endif()
+    endif()
+    foreach(test_name IN ITEMS cyvideolab.desktop cyvideolab.mcp cyvideolab.chat cyvideolab.chat_code_mode)
         if(TEST ${test_name})
             set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT
                 "CYMODELHUB_DATA=${CMAKE_CURRENT_BINARY_DIR}/modelhub-offline/${test_name}"

@@ -7,7 +7,7 @@ order: 6
 parent: overview
 previous: assistant
 next:
-revision: 3
+revision: 5
 ---
 
 ## The video or application does not open {#opening}
@@ -39,7 +39,7 @@ The expert HTML report is for reading and printing; it is not the JSON input acc
 
 For chat, check that Ollama is running at the configured address and that the selected model supports tool calling. Show the assistant with **Ctrl+L**. If the feature was excluded from the build, use a build with chat enabled. Success means the connection works and a request can read the current report; verify its answer against the measurements.
 
-For MCP, recopy the configuration from **MCP integration** and check the executable and selected media root. Video and report paths must resolve inside that root. Run `cyvideolab_list_detectors` first. Re-request a large report if its in-memory resource has expired after five minutes. See [AI chat and MCP](doc:assistant#mcp) for chunked reports.
+For MCP, recopy the configuration from **MCP integration** and check the executable and selected media root. Video and report paths must resolve inside that root. Discover `forensics.list_detectors` with `cy_tools_search`, then invoke it through `cy_tools_call`. Resources expire after five minutes; continue paginated reads using the same handle while it is valid. An expired handle requires a new explicit read or analysis request; never automatically replay an operation that may already have completed. See [AI chat and MCP](doc:assistant#mcp) for chunked reports.
 
 ## Help opens without its content {#help}
 
@@ -57,4 +57,4 @@ If an asset fails its hash check, stop and download the complete trusted release
 
 Changing the default folder does not relocate an existing installation. To move a managed installation, close the app, back up settings and cases outside the program folder, uninstall through that copy’s engine while keeping data, then reinstall into the chosen empty folder. Check the retained settings and a case before deleting the backup. Do not rename the installed folder or rewrite receipts or registry entries. If the destination is occupied, use the appropriate uninstall procedure; do not add an installer suffix to the product name. Portable copies keep their separate whole-folder move behavior.
 
-An installation or portable already trusting Ed25519 or a root authority refuses an ordinary update to GitHub mode. The locally prepared 0.2.2 packages used Ed25519; they were not a published GitHub release. Keep a separate data backup. For a portable, extract the new archive in a distinct folder and transfer `UserData` only. For an installed copy, uninstall with data retention, then install the trusted 0.2.3 offline setup into an empty folder. Preserve the existing profile; do not copy `_cyinstall`, fabricate a receipt or edit trust to bypass the refusal.
+An installation or portable already trusting Ed25519 or a root authority refuses an ordinary update to GitHub mode. The locally prepared 0.2.2 packages used Ed25519; they were not a published GitHub release. Keep a separate data backup. For a portable, extract the new archive in a distinct folder and transfer `UserData` only. For an installed copy, uninstall with data retention, then install the trusted 0.2.4 offline setup into an empty folder. Preserve the existing profile; do not copy `_cyinstall`, fabricate a receipt or edit trust to bypass the refusal.

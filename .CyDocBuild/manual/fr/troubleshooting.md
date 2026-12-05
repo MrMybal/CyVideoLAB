@@ -7,7 +7,7 @@ order: 6
 parent: overview
 previous: assistant
 next:
-sourceRevision: 3
+sourceRevision: 5
 ---
 
 ## La vidéo ou l’application ne s’ouvre pas {#opening}
@@ -39,7 +39,7 @@ Le rapport d’expertise HTML sert à la lecture et à l’impression ; il ne co
 
 Pour le chat, vérifiez qu’Ollama fonctionne à l’adresse configurée et que le modèle choisi sait appeler des outils. Affichez l’assistant avec **Ctrl+L**. Si la fonction est exclue de la compilation, utilisez une version avec le chat activé. La connexion doit fonctionner et une requête doit pouvoir lire le rapport courant ; confrontez sa réponse aux mesures.
 
-Pour MCP, recopiez la configuration depuis **Intégration MCP** et vérifiez l’exécutable et la racine média choisie. Les chemins des vidéos et rapports doivent rester dans cette racine. Appelez d’abord `cyvideolab_list_detectors`. Redemandez un rapport volumineux si sa ressource en mémoire a expiré après cinq minutes. Voir [Chat IA et MCP](doc:assistant#mcp) pour les rapports fragmentés.
+Pour MCP, recopiez la configuration depuis **Intégration MCP** et vérifiez l’exécutable et la racine média choisie. Les chemins des vidéos et rapports doivent rester dans cette racine. Découvrez `forensics.list_detectors` avec `cy_tools_search`, puis invoquez cette fonction par `cy_tools_call`. Les ressources expirent après cinq minutes ; poursuivez leur lecture paginée avec le même identifiant tant qu’il reste valide. Un identifiant expiré nécessite une nouvelle demande explicite de lecture ou d’analyse ; ne rejouez jamais automatiquement une opération qui a pu se terminer. Voir [Chat IA et MCP](doc:assistant#mcp) pour les rapports fragmentés.
 
 ## L’aide s’ouvre sans son contenu {#help}
 
@@ -57,4 +57,4 @@ Si une empreinte de fichier ne correspond pas, arrêtez et téléchargez de nouv
 
 Changer le dossier par défaut ne déplace pas une installation existante. Pour déplacer une installation gérée, fermez l’application, sauvegardez les réglages et dossiers d’enquête hors du dossier du programme, désinstallez avec le moteur de cette copie en conservant les données, puis réinstallez dans le dossier choisi et vide. Vérifiez les réglages conservés et un dossier avant de retirer la sauvegarde. Ne renommez pas le dossier installé et ne réécrivez ni reçus ni registre. Si la destination est occupée, utilisez la procédure de désinstallation appropriée ; n’ajoutez pas de suffixe d’installeur au nom du produit. Les copies portables conservent leur déplacement distinct par dossier complet.
 
-Une installation ou copie portable faisant déjà confiance à Ed25519 ou à une autorité racine refuse une mise à jour ordinaire vers le mode GitHub. Les paquets 0.2.2 préparés localement utilisaient Ed25519 ; ils n’ont pas été publiés comme release GitHub. Conservez une sauvegarde séparée des données. Pour un portable, extrayez la nouvelle archive dans un dossier distinct et transférez seulement `UserData`. Pour une copie installée, désinstallez en conservant les données, puis installez le setup hors ligne 0.2.3 de confiance dans un dossier vide. Gardez le profil existant ; ne recopiez pas `_cyinstall`, ne fabriquez pas de reçu et ne modifiez pas la confiance pour contourner le refus.
+Une installation ou copie portable faisant déjà confiance à Ed25519 ou à une autorité racine refuse une mise à jour ordinaire vers le mode GitHub. Les paquets 0.2.2 préparés localement utilisaient Ed25519 ; ils n’ont pas été publiés comme release GitHub. Conservez une sauvegarde séparée des données. Pour un portable, extrayez la nouvelle archive dans un dossier distinct et transférez seulement `UserData`. Pour une copie installée, désinstallez en conservant les données, puis installez le setup hors ligne 0.2.4 de confiance dans un dossier vide. Gardez le profil existant ; ne recopiez pas `_cyinstall`, ne fabriquez pas de reçu et ne modifiez pas la confiance pour contourner le refus.

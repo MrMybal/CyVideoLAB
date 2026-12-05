@@ -12,7 +12,7 @@ node .CyDocBuild/internal/CyDoc/tools/cli.mjs check .CyDocBuild/cydoc.config.jso
 node .CyDocBuild/verify.mjs
 ```
 
-Adjust the checkout path when reusing an existing build. Both CLI commands validate and **write** the export. The application version remains 0.2.3; it is independent of the CyDoc reader version. Only `image` and `graph` are enabled; static SVG diagrams need no module or external library. No application logo currently exists, so the reader retains its default book icon.
+Adjust the checkout path when reusing an existing build. Both CLI commands validate and **write** the export. The application version remains 0.2.4; it is independent of the CyDoc reader version. Only `image` and `graph` are enabled; static SVG diagrams need no module or external library. No application logo currently exists, so the reader retains its default book icon.
 
 Before authoring, read CyDoc's pinned [ai/README.md](https://github.com/MrMybal/CyDoc/blob/9837f81/ai/README.md), [UPDATE.md](https://github.com/MrMybal/CyDoc/blob/9837f81/ai/UPDATE.md), [INTEGRATION.md](https://github.com/MrMybal/CyDoc/blob/9837f81/ai/INTEGRATION.md) and [AUTHORING.md](https://github.com/MrMybal/CyDoc/blob/9837f81/ai/AUTHORING.md). Host project instructions and the requested scope take precedence.
 

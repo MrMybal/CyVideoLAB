@@ -1,0 +1,17 @@
+{
+  "documentation": {
+    "enabled": true,
+    "entries": [
+      {
+        "id": "ai-guide", "title": "CyVideoLab agent guide", "kind": "ai",
+        "uri": "cyvideolab://documentation/ai", "format": "markdown", "mime_type": "text/markdown",
+        "resource_path": "../../Documentation/DocData/assets/agent-guide.md"
+      },
+      {"id": "manual", "title": "CyDoc manual", "uri": "https://example.invalid/Documentation.html#/fr/overview", "format": "cydoc"},
+      {"id": "web", "title": "Web manual", "uri": "https://example.invalid/help/", "format": "html"},
+      {"id": "pdf", "title": "PDF manual", "uri": "https://example.invalid/manual.pdf", "format": "pdf"},
+      {"id": "api", "title": "API specification", "uri": "https://example.invalid/openapi.json", "format": "openapi"},
+      {"id": "custom", "title": "Custom reader", "uri": "help+custom://manual/start", "format": "custom"}
+    ]
+  }
+}

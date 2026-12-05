@@ -1,5 +1,9 @@
 #include "app.hpp"
 #include "icons_data.hpp"
+#if CYVIDEOLAB_DESKTOP_MCP || CYVIDEOLAB_DESKTOP_CHAT
+#include "agent_tools.hpp"
+#include "insight_session.hpp"
+#endif
 #if CYVIDEOLAB_DESKTOP_MCP
 #include "mcp_server.hpp"
 #endif
@@ -247,13 +251,19 @@ int run(const Arguments& args, fs::path executable, InstallerLocation installer)
 } // namespace desktop
 
 int main(int argc, char** argv) try {
+#if CYVIDEOLAB_DESKTOP_MCP || CYVIDEOLAB_DESKTOP_CHAT
+    desktop::InsightSession insight;
+    CYMCP_INSIGHT_THREAD_NAME("CyVideoLab/Main");
+    CYMCP_INSIGHT_SCOPE("CyVideoLab/Application");
+#endif
     auto executable = desktop::path_from_utf8(argv[0]);
     if (const auto* base = SDL_GetBasePath()) executable = desktop::path_from_utf8(base) / executable.filename();
     auto installer = desktop::installer_location(executable);
 #if CYVIDEOLAB_DESKTOP_MCP
     if (argc > 1 && std::string_view(argv[1]) == "--mcp-stdio")
         return desktop::run_mcp(argc, argv, installer.valid ? installer.models :
-            desktop::default_model_cache(desktop::preferences_folder()));
+            desktop::default_model_cache(desktop::preferences_folder()),
+            desktop::agent_documentation_directory(executable.parent_path()));
 #endif
     return desktop::run(desktop::parse_arguments(argc, argv), std::move(executable), std::move(installer));
 } catch (const std::exception& error) {

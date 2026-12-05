@@ -1751,10 +1751,10 @@ void App::page_integration() {
     cyui::space(4);
     cyui::sectionTitle(tr("Tools offered").c_str());
     for (const auto& [name, text] : std::array<std::pair<const char*, const char*>, 4>{{
-             {"cyvideolab_list_detectors", "List the detectors and configured plugins."},
-             {"cyvideolab_inspect_video", "Read the container, duration and tracks of a video."},
-             {"cyvideolab_analyze_video", "Run the detectors and return the JSON report."},
-             {"cyvideolab_read_report", "Read a saved report after checking its SHA-256 against the video."}}}) {
+             {"forensics.list_detectors", "List the detectors and configured plugins."},
+             {"media.inspect_video", "Read the container, duration and tracks of a video."},
+             {"forensics.analyze_video", "Run the detectors and return the JSON report."},
+             {"reports.read_report", "Read a saved report after checking its SHA-256 against the video."}}}) {
         cyui::textMono("%s", name);
         ImGui::SameLine();
         cyui::textDim("— %s", tr(text).c_str());

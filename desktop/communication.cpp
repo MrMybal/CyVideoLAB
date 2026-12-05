@@ -1,16 +1,12 @@
 #include "communication.hpp"
+#include <cymcp/insight.hpp>
 
 namespace desktop {
 
-const cytools::Json& native_communication() {
-    static const auto info = [] {
-        auto actual = cytools::Json::parse(cytools_native_info());
-        if (actual.at("abi") != 1 || actual.at("version") != CYVIDEOLAB_CYTOOLS_VERSION ||
-            actual.at("cymcp") != cymcp::version || actual.at("cymcpRevision") != CYVIDEOLAB_CYMCP_REVISION) {
-            throw std::runtime_error("Incompatible CyToolsCore communication library. Reinstall the complete CyVideoLab package.");
-        }
-        return actual;
-    }();
+const cymcp::Json& native_communication() {
+    static_assert(std::string_view(cymcp::version) == "0.8.0");
+    static const cymcp::Json info{{"cymcp", cymcp::version}, {"cymcpRevision", CYVIDEOLAB_CYMCP_REVISION},
+        {"codeModeCompiled", bool(CYVIDEOLAB_CODE_MODE)}, {"insight", bool(CYMCP_INSIGHT_ENABLED)}};
     return info;
 }
 

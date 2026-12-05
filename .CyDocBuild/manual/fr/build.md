@@ -6,7 +6,7 @@ section: Référence développeur
 order: 10
 previous:
 next: integration#library
-sourceRevision: 6
+sourceRevision: 8
 ---
 
 ## Dépendances {#dependencies}
@@ -24,9 +24,9 @@ Renseignez `FFmpeg_ROOT`, `OpenCV_DIR`, `CURL_ROOT` et `Torch_DIR` lorsque CMake
 
 ## Paquet autonome {#desktop}
 
-Activez `CYVIDEOLAB_DESKTOP=ON` et pointez `CYVIDEOLAB_CYUI_SOURCE_DIR` vers CyUI 1.3.0 au commit `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. Utilisez SDL3 3.4 ou ultérieur, ou indiquez ses sources avec `CYVIDEOLAB_SDL3_SOURCE_DIR`. Le chat et MCP utilisent CMake 3.24 ou ultérieur et le préfixe natif CyToolsCore 0.14.1 compilé avec la révision épinglée de CyMCPSDK 0.7.2. Compilez le composant de chat du SDK avec la même copie de CyUI. Fournissez ce préfixe dans `CMAKE_PREFIX_PATH`. Désactivez `CYVIDEOLAB_MCP` et `CYVIDEOLAB_CHAT` pour compiler le lecteur seul.
+Activez `CYVIDEOLAB_DESKTOP=ON` et pointez `CYVIDEOLAB_CYUI_SOURCE_DIR` vers CyUI 1.3.0 au commit `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. Utilisez SDL3 3.4 ou ultérieur, ou indiquez ses sources avec `CYVIDEOLAB_SDL3_SOURCE_DIR`. Le chat et MCP utilisent CMake 3.24 ou ultérieur et directement CyMCPSDK 0.8.0. Compilez le composant de chat du SDK avec la même copie de CyUI. Fournissez le préfixe du SDK dans `CMAKE_PREFIX_PATH`. Désactivez `CYVIDEOLAB_MCP` et `CYVIDEOLAB_CHAT` pour compiler le lecteur seul.
 
-Installez le composant `Desktop` pour obtenir `bin/cyvideolab_desktop.exe` sous Windows avec ses fichiers d’aide. Pour une installation portable, indiquez `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` et `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` avant la compilation. Le système cible utilise le runtime Visual C++ correspondant. Le README du dépôt détaille les commandes qui construisent le préfixe CyToolsCore.
+Installez le composant `Desktop` pour obtenir `bin/cyvideolab_desktop.exe` sous Windows avec ses fichiers d’aide. Pour une installation portable, indiquez `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` et `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` avant la compilation. Le système cible utilise le runtime Visual C++ correspondant. Le README du dépôt détaille la compilation du SDK. Compilez le SDK avec `CYMCP_BUILD_CODE_MODE=ON` et l’application avec `CYVIDEOLAB_CODE_MODE=ON` pour disposer du JavaScript embarqué, activé par défaut dans la compilation standard. Code Mode et l’index documentaire à la demande se configurent ou se désactivent avec `CYVIDEOLAB_AI_CONFIG` ; consultez le guide des connexions.
 
 L’application utilise le client C++ MIT de CyModelHub. Renseignez `CYVIDEOLAB_MODELHUB_SOURCE_DIR` pour utiliser une copie locale de ses sources. Sans copie locale, CMake récupère la révision épinglée. Installez le service CyModelHub séparément. Pour activer le test isolé du catalogue et de l’installation de poids, renseignez `CYVIDEOLAB_MODELHUB_TEST_SERVICE` avec l’exécutable du service.
 
@@ -48,7 +48,7 @@ Lancez `cyvideolab_validation` depuis son dossier de compilation ou d’installa
 
 ## Générer les releases installables et portables {#packaging}
 
-Utilisez la release CyInstaller 0.1.0 et les SHA-256 des moteurs indiqués dans `.cyinstaller/engine.json`. Vérifiez l’archive téléchargée avant de l’exécuter. Le manifeste choisit explicitement `signing.mode: github` et conserve l’identifiant permanent ainsi que les chemins des données installées/portables. Aucune clé de signature, vérification externe ni tâche GitHub Actions n’est nécessaire.
+Utilisez la release CyInstaller 0.1.1 et les SHA-256 des moteurs indiqués dans `.cyinstaller/engine.json`. Vérifiez l’archive téléchargée avant de l’exécuter. Le manifeste choisit explicitement `signing.mode: github` et conserve l’identifiant permanent ainsi que les chemins des données installées/portables. Aucune clé de signature, vérification externe ni tâche GitHub Actions n’est nécessaire.
 
 Exécutez `scripts/package-cyinstaller.ps1` sous Windows et `scripts/package-cyinstaller-linux.sh` dans Linux/WSL après compilation et tests. Le script Linux produit `.run`, `.deb` et portable ; Debian utilise la configuration XDG par utilisateur et le moteur local sous `/opt/mrmybal.cyvideolab`. Il n’ajoute aucun dépôt APT éditeur. Assemblez les deux sorties avec `scripts/assemble-cyinstaller-release.py`. Le README du dépôt fournit les commandes complètes.
 

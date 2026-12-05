@@ -1,9 +1,12 @@
 #include "mcp_server.hpp"
+#include "agent_tools.hpp"
 #include "communication.hpp"
 #include "model_hub.hpp"
 #include "report_view.hpp"
 
 #include <cyvideolab/cyvideolab.hpp>
+#include <cymcp/insight.hpp>
+#include <cymcp/mcp.hpp>
 
 #include <algorithm>
 #include <array>
@@ -34,26 +37,32 @@ constexpr std::array detectors{
 struct Settings {
     fs::path root;
     fs::path cache;
+    fs::path ai_config;
+    bool code_mode = false;
     std::vector<lab::AnalysisPlugin> plugins;
 };
 
 Settings read_settings(int argc, char** argv, const fs::path& default_cache) {
     auto root = fs::current_path();
     auto cache = default_cache;
+    fs::path ai_config;
+    bool code_mode = false;
     std::vector<fs::path> modules;
     for (int i = 2; i < argc; ++i) {
         const std::string_view option(argv[i]);
+        if (option == "--code-mode") { code_mode = true; continue; }
         if (i + 1 >= argc) throw std::runtime_error("MCP option requires a path: " + std::string(option));
         const auto path = path_from_utf8(argv[++i]);
         if (option == "--media-root") root = path;
         else if (option == "--model-cache") cache = path;
         else if (option == "--plugin") modules.push_back(path);
+        else if (option == "--ai-config") ai_config = path;
         else throw std::runtime_error("Unknown MCP option: " + std::string(option));
     }
     std::error_code error;
     root = fs::canonical(root, error);
     if (error || !fs::is_directory(root, error)) throw std::runtime_error("Expected an existing MCP media directory");
-    Settings result{std::move(root), std::move(cache), {}};
+    Settings result{std::move(root), std::move(cache), std::move(ai_config), code_mode, {}};
     std::set<std::string_view> ids;
     for (const auto& module : modules) {
         auto plugin = lab::AnalysisPlugin::load(module);
@@ -214,7 +223,7 @@ std::vector<lab::AnalysisPlugin> select_plugins(const Settings& settings, const 
 }
 
 void register_operations(cymcp::Registry& registry, const Settings& settings, cymcp::ResourceRegistry& resources) {
-    registry.add({"ai_communication_status", "Inspect the loaded native communication stack and effective MCP catalogue.",
+    registry.add({"diagnostics.communication_status", "Inspect the loaded native communication stack and effective MCP catalogue.",
         {{"type", "object"}, {"properties", {{"includeOperations", {{"type", "boolean"}}}}},
             {"additionalProperties", false}},
         {{"type", "object"}}, true, [&registry](const Json& args, const CallContext&) {
@@ -228,10 +237,10 @@ void register_operations(cymcp::Registry& registry, const Settings& settings, cy
     const Json output{{"type", "object"}};
     const Json video{{"type", "object"}, {"properties", {{"video", path}}}, {"required", {"video"}},
         {"additionalProperties", false}};
-    registry.add({"cyvideolab_list_detectors", "List available forensic detectors and host-configured plugins.",
+    registry.add({"forensics.list_detectors", "List available forensic detectors and host-configured plugins.",
         {{"type", "object"}, {"additionalProperties", false}}, output, true,
         [&](const Json&, const CallContext&) { return describe(settings); }, {}});
-    registry.add({"cyvideolab_inspect_video", "Read container, duration and track metadata for a local video.",
+    registry.add({"media.inspect_video", "Read container, duration and track metadata for a local video.",
         video, output, true, [&](const Json& args, const CallContext& ctx) {
             return with_stop(ctx, [&](std::stop_token stop) {
                 return inspect(media_file(settings.root, args.at("video").get<std::string>()), stop);
@@ -247,7 +256,7 @@ void register_operations(cymcp::Registry& registry, const Settings& settings, cy
     analysis["properties"]["plugins"] = {{"type", "array"}, {"uniqueItems", true},
         {"items", {{"type", "string"}, {"minLength", 1}, {"maxLength", 128}}},
         {"description", "Select configured plugin IDs. Omit for all configured plugins."}};
-    registry.add({"cyvideolab_analyze_video",
+    registry.add({"forensics.analyze_video",
         "Run forensic analysis with verified weights and return the common report or a readable MCP resource.",
         std::move(analysis), output, true, [&](const Json& args, const CallContext& ctx) {
             return with_stop(ctx, [&](std::stop_token stop) {
@@ -262,7 +271,7 @@ void register_operations(cymcp::Registry& registry, const Settings& settings, cy
     auto existing = video;
     existing["properties"]["report"] = path;
     existing["required"].push_back("report");
-    registry.add({"cyvideolab_read_report", "Read a saved JSON report and verify its SHA-256 against the selected video.",
+    registry.add({"reports.read_report", "Read a saved JSON report and verify its SHA-256 against the selected video.",
         std::move(existing), output, true, [&](const Json& args, const CallContext& ctx) {
             return with_stop(ctx, [&](std::stop_token stop) {
                 const auto source = media_file(settings.root, args.at("video").get<std::string>());
@@ -275,16 +284,20 @@ void register_operations(cymcp::Registry& registry, const Settings& settings, cy
 
 } // namespace
 
-int run_mcp(int argc, char** argv, const fs::path& default_cache) {
+int run_mcp(int argc, char** argv, const fs::path& default_cache, const fs::path& documentation) {
     try {
+        CYMCP_INSIGHT_SCOPE("CyVideoLab/McpSession");
         (void)native_communication();
         const auto settings = read_settings(argc, argv, default_cache);
         auto resources = std::make_shared<cymcp::ResourceRegistry>(cymcp::Policy::allow_all());
-        cymcp::Registry registry(cymcp::Policy::allow_all());
-        register_operations(registry, settings, *resources);
+        auto registry = std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());
+        register_operations(*registry, settings, *resources);
+        auto config = read_agent_options(documentation, settings.ai_config);
+        if (settings.code_mode) config.code_mode = true;
+        const auto gateway = make_agent_tools(registry, config, resources);
         cymcp::McpServerOptions options;
         options.resources = resources;
-        cymcp::McpServer(registry, "CyVideoLab", std::move(options)).serve_stdio(std::cin, std::cout, 2);
+        cymcp::McpServer(*gateway.tools, "CyVideoLab", std::move(options)).serve_stdio(std::cin, std::cout, 2);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

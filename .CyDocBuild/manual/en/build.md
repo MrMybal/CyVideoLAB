@@ -6,7 +6,7 @@ section: Developer reference
 order: 10
 previous:
 next: integration#library
-revision: 6
+revision: 8
 ---
 
 ## Dependencies {#dependencies}
@@ -24,9 +24,9 @@ Set `FFmpeg_ROOT`, `OpenCV_DIR`, `CURL_ROOT` and `Torch_DIR` when CMake needs he
 
 ## Desktop package {#desktop}
 
-Set `CYVIDEOLAB_DESKTOP=ON` and point `CYVIDEOLAB_CYUI_SOURCE_DIR` to CyUI 1.3.0 at commit `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. Use SDL3 3.4+ or set `CYVIDEOLAB_SDL3_SOURCE_DIR` to build it. The chat and MCP builds use CMake 3.24+ and the native CyToolsCore 0.14.1 prefix built with the pinned CyMCPSDK 0.7.2. Build the SDK chat component using the same CyUI checkout. Supply the prefix in `CMAKE_PREFIX_PATH`. Set `CYVIDEOLAB_MCP=OFF` and `CYVIDEOLAB_CHAT=OFF` to build the desktop with neither feature.
+Set `CYVIDEOLAB_DESKTOP=ON` and point `CYVIDEOLAB_CYUI_SOURCE_DIR` to CyUI 1.3.0 at commit `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. Use SDL3 3.4+ or set `CYVIDEOLAB_SDL3_SOURCE_DIR` to build it. The chat and MCP builds use CMake 3.24+ and CyMCPSDK 0.8.0 directly. Build the SDK chat component using the same CyUI checkout. Supply the SDK prefix in `CMAKE_PREFIX_PATH`. Set `CYVIDEOLAB_MCP=OFF` and `CYVIDEOLAB_CHAT=OFF` to build the desktop with neither feature.
 
-Install the `Desktop` component to get `bin/cyvideolab_desktop.exe` on Windows with its help files. For a portable installation, set `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` and `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` before building. The target system needs the matching Visual C++ runtime. See the repository README for the commands that build the CyToolsCore prefix.
+Install the `Desktop` component to get `bin/cyvideolab_desktop.exe` on Windows with its help files. For a portable installation, set `CYVIDEOLAB_WINDOWS_RUNTIME_DIRS` and `CYVIDEOLAB_WINDOWS_RUNTIME_NOTICES` before building. The target system needs the matching Visual C++ runtime. See the repository README for the SDK build commands. Build the SDK with `CYMCP_BUILD_CODE_MODE=ON` and the app with `CYVIDEOLAB_CODE_MODE=ON` for embedded JavaScript, enabled by default in the standard build. Code Mode and the on-demand documentation index can be configured or disabled using `CYVIDEOLAB_AI_CONFIG`; see the connections guide.
 
 The desktop build uses the MIT CyModelHub C++ client. Set `CYVIDEOLAB_MODELHUB_SOURCE_DIR` to use a local source checkout. Without a local checkout, CMake fetches the pinned revision. Install the CyModelHub service separately. To enable the isolated catalogue and installer test, configure `CYVIDEOLAB_MODELHUB_TEST_SERVICE` with the service executable.
 
@@ -48,7 +48,7 @@ Run `cyvideolab_validation` from its build or installation directory, or put tha
 
 ## Generate installable and portable releases {#packaging}
 
-Use the CyInstaller 0.1.0 release and engine SHA-256 hashes recorded in `.cyinstaller/engine.json`. Verify the downloaded archive before running it. The application manifest uses `signing.mode: github` explicitly, and keeps its permanent ID and installed/portable data paths. No signing key, external verifier or GitHub Actions job is needed.
+Use the CyInstaller 0.1.1 release and engine SHA-256 hashes recorded in `.cyinstaller/engine.json`. Verify the downloaded archive before running it. The application manifest uses `signing.mode: github` explicitly, and keeps its permanent ID and installed/portable data paths. No signing key, external verifier or GitHub Actions job is needed.
 
 Run `scripts/package-cyinstaller.ps1` on Windows and `scripts/package-cyinstaller-linux.sh` in Linux/WSL after building and testing the desktop. The Linux script creates `.run`, `.deb` and portable outputs; Debian uses per-user XDG configuration with the local engine under `/opt/mrmybal.cyvideolab`. It adds no publisher APT repository. Assemble both outputs using `scripts/assemble-cyinstaller-release.py`. The repository README provides complete commands.
 

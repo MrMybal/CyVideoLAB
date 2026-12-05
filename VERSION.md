@@ -1,4 +1,4 @@
-# CyVideoLab 0.2.3
+# CyVideoLab 0.2.4
 
 [Français](VERSION.fr.md) · [README](README.md) · [Offline manual](Documentation/Documentation.html#/en/overview)
 
@@ -6,7 +6,7 @@
 
 - C++20 analysis library, native plugin ABI and common JSON report v1.
 - Embeddable CyUI timeline and standalone SDL3 player with English and French help.
-- Optional Ollama chat and native MCP stdio through CyToolsCore 0.14.1 and its pinned CyMCPSDK 0.7.2 transport.
+- Ollama chat and native MCP stdio through CyMCPSDK 0.8.0, with embedded Code Mode and documentation discovery enabled by default.
 - Detector models downloaded separately and an annotated validation corpus.
 - Windows and Linux x64 setup and autonomous portable packages with local `UserData` storage and a bundled updater.
 - CyDoc 0.2.0 offline help with complete English/French guides, troubleshooting, diagrams and contextual F1 routes.

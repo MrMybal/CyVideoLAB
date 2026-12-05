@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.4] - 2026-12-05
+<!-- cyinstaller: severity=recommended -->
+
+### Changed
+
+- Integrated CyMCPSDK 0.8.0 directly, with on-demand schemas, searchable API categories and native paginated result grep.
+- Enabled embedded Code Mode and documentation discovery by default; documents are read only on demand and both features can be disabled explicitly.
+- Added readable agent guidance and bilingual manual resources, plus configurable CyDoc and other documentation links.
+- Shared one application-owned CyInsightLib session with static trace names and no argument, script, link or result payloads.
+- Removed the unused CyToolsCore communication DLL and documented the API name migration.
+- Rebuilt Windows and Linux packages locally, preserving installed/portable data and the existing update policy.
+
 ## [0.2.3] - 2026-11-28
 <!-- cyinstaller: severity=recommended -->
 

@@ -6,18 +6,17 @@ Copyright (c) 2020 Microsoft Corporation
 https://github.com/microsoft/fluentui-system-icons/tree/a3de63245b4fa49c30e20d9838593a105affe774
 Generation and source hashes: third_party/fluent-icons/
 
-CyToolsCore 0.14.1 (MIT)
-https://github.com/MrMybal/CyToolsCore/tree/57d1dc8943dffa906d12447135303c7168e1a862
-https://github.com/MrMybal/CyToolsCore/blob/57d1dc8943dffa906d12447135303c7168e1a862/Docs/NativeCommunication.md
+CyMCPSDK 0.8.0 (MIT)
+https://github.com/MrMybal/CyMCPSDK/tree/721df76c33e49d7d7b05bb55dc388e2b2207184b
 
-CyMCPSDK 0.7.2 (MIT)
-https://github.com/MrMybal/CyMCPSDK/tree/e562c731a146d599e3404718ea8414bb5b96b66d
+QuickJS-NG 0.18.0, optional embedded Code Mode (MIT)
+https://github.com/quickjs-ng/quickjs/tree/d7215b0ad3fc2c562e8317fd9bca058fd4863804
+
+CyInsightLib 0.1.1, optional shared tracing runtime (MIT)
+https://github.com/MrMybal/CyInsightLib/tree/bc844721f2c1be0d037cc506be4f7d0d921329a4
 
 CyModelHub client used by the desktop application, 0.1.2 (MIT)
 https://github.com/MrMybal/CyModelHub/tree/bda477b76f563fef6b02213fe630a87530399c9f
-
-CyModelHub native client in CyToolsCore (MIT)
-https://github.com/MrMybal/CyModelHub/tree/3c69e5fd0b87d1e4640a6147d0120ff8c0d6a32e
 
 nlohmann/json 3.12.0: https://github.com/nlohmann/json
 cpp-httplib 0.66.0: https://github.com/yhirose/cpp-httplib
@@ -26,6 +25,6 @@ PicoSHA2: https://github.com/okdshin/PicoSHA2
 CyDoc offline documentation (MIT)
 https://github.com/MrMybal/CyDoc/tree/9837f815cdaa67e3206f68e15d04f4700f040dbf
 
-CyInstaller 0.1.0 installer and updater engines (MIT)
-https://github.com/MrMybal/CyInstaller/tree/410d520f2f7298f61f8046b27d1e7ce0f338a37a
+CyInstaller 0.1.1 installer and updater engines (MIT)
+https://github.com/MrMybal/CyInstaller/tree/b2149473c697264626901beb02ce7b2764ddf949
 Release engine SHA-256 hashes: .cyinstaller/engine.json

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-project(CyVideoLab VERSION 0.2.3 LANGUAGES CXX)
+project(CyVideoLab VERSION 0.2.4 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -12,8 +12,9 @@ option(CYVIDEOLAB_TESTS "Build CyVideoLab tests" ${PROJECT_IS_TOP_LEVEL})
 option(CYVIDEOLAB_VALIDATION "Build the corpus and report command-line tool" ${PROJECT_IS_TOP_LEVEL})
 option(CYVIDEOLAB_CYUI "Build the embeddable CyUI components" OFF)
 option(CYVIDEOLAB_DESKTOP "Build the CyUI forensic video player" OFF)
-option(CYVIDEOLAB_MCP "Enable the desktop application's MCP stdio server via CyToolsCore" ON)
-option(CYVIDEOLAB_CHAT "Enable the desktop application's integrated chat via CyToolsCore" ON)
+option(CYVIDEOLAB_MCP "Enable the desktop application's CyMCPSDK MCP stdio server" ON)
+option(CYVIDEOLAB_CHAT "Enable the desktop application's CyMCPSDK integrated chat" ON)
+option(CYVIDEOLAB_CODE_MODE "Build embedded CyMCP::CodeMode (enabled by default at runtime)" ON)
 
 include(cmake/ResolveFFmpeg.cmake)
 if(NOT TARGET CyVideoLab::FFmpeg)
